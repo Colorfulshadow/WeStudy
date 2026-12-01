@@ -1,0 +1,2 @@
+pydantic>=2.8,<3
+markdownify>=1,<2

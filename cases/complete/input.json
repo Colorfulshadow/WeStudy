@@ -1,0 +1,34 @@
+{
+  "curriculum_revision_id": "synthetic-revision",
+  "target_method_id": "M001",
+  "unit": {
+    "goal": "保留截图中的函数和PDF限定区间，练习用配方法求最小值。"
+  },
+  "method": {
+    "id": "M001",
+    "title": "闭区间二次函数的配方法最值"
+  },
+  "sources": [
+    {
+      "id": "s0",
+      "text": "使用视频题式和讲义的定义域，条件看不清时先核对。"
+    }
+  ],
+  "visual_sources": [
+    {
+      "id": "f00000000-0000-4000-8000-000000000001",
+      "kind": "video_frame",
+      "sha256": "39ba06e034540d4450795c0a64e310f3186b1f76e758f59ea903a61ab26404d1",
+      "source_version": "synthetic-video-v1",
+      "timestamp_ms": 0
+    },
+    {
+      "id": "p00000000-0000-4000-8000-000000000002",
+      "kind": "pdf_page",
+      "sha256": "271ed21577d873df9e5876e1a732bb0d5f58fc0b23519b4406ea1066da37f217",
+      "source_version": "synthetic-pdf-v1",
+      "page_number": 1,
+      "handout_sha256": "2c227f1ab1215bb01139f388ed6548ec2aa992cf1eb14deb36f9f758fa4cbfb4"
+    }
+  ]
+}

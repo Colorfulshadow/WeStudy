@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "status": "ready",
+  "observations": [
+    {
+      "evidence_id": "f00000000-0000-4000-8000-000000000001",
+      "sha256": "39ba06e034540d4450795c0a64e310f3186b1f76e758f59ea903a61ab26404d1",
+      "text": "Synthetic video board\nf(x) = x^2 - 6x + 13\nComplete the square; use the handout domain.",
+      "uncertain": false
+    },
+    {
+      "evidence_id": "p00000000-0000-4000-8000-000000000002",
+      "sha256": "271ed21577d873df9e5876e1a732bb0d5f58fc0b23519b4406ea1066da37f217",
+      "text": "Synthetic handout - page 1\nDOMAIN: x in [0, 2]\nFind the minimum and where it is attained.",
+      "uncertain": false
+    }
+  ],
+  "reason": "视频截图给出函数及配方法要求，讲义页给出闭区间及求解目标；两图文字清晰，条件可合并核查。",
+  "exercise": {
+    "schema_version": "1.1",
+    "public_problem_md": "设函数 f(x)=x²−6x+13，定义域为 x∈[0,2]。用配方法求该函数在给定区间上的最小值，并指出取得最小值时 x 的值。",
+    "source_type": "course",
+    "source_evidence_ids": [
+      "f00000000-0000-4000-8000-000000000001",
+      "p00000000-0000-4000-8000-000000000002"
+    ],
+    "target_method_ids": [
+      "M001"
+    ],
+    "private_rubric": {
+      "version": "1.0",
+      "required_conditions": [
+        "f(x)=x²−6x+13",
+        "x∈[0,2]",
+        "用配方法"
+      ],
+      "acceptable_methods": [
+        "配方后求出平方项在闭区间上的最小值。",
+        "配方后依据顶点与给定区间的位置关系，判断函数在该区间上的变化并求最小值。"
+      ],
+      "method_constraints": [
+        "截图明确要求配方法；解答须展示正确配方。仅求导或仅代入端点而未配方，不满足指定方法。"
+      ],
+      "criteria": [
+        {
+          "id": "method_square",
+          "dimension": "method",
+          "description": "正确将函数配成平方项加常数。",
+          "pass_condition": "写出 f(x)=(x−3)²+4 或等价的正确配方形式。"
+        },
+        {
+          "id": "condition_interval",
+          "dimension": "condition",
+          "description": "在给定闭区间内判断最小值，而非直接取全体实数上的顶点值。",
+          "pass_condition": "使用 x∈[0,2]，并说明顶点 x=3 不在该区间内，或给出等价的区间比较。"
+        },
+        {
+          "id": "calculation_minimum",
+          "dimension": "calculation",
+          "description": "算出区间上的最小值及取得位置。",
+          "pass_condition": "得到最小值 5，且指出在 x=2 时取得，并有与配方及区间条件一致的推导。"
+        }
+      ],
+      "solution_md": "配方得 f(x)=x²−6x+13=(x−3)²+4。因为 x∈[0,2]，所以 x−3∈[−3,−1]，从而 (x−3)²≥1，等号在 x=2 时成立。因此函数在该区间上的最小值为 1+4=5，取得最小值时 x=2。",
+      "verification_notes": "展开 (x−3)²+4 得 x²−6x+13。x=2 属于区间且 f(2)=4−12+13=5；x=0 时 f(0)=13。顶点 x=3 不属于 [0,2]，故不能把全体实数上的最小值 4 当作本题答案。允许用配方后的顶点位置和区间单调性作等价论证。"
+    },
+    "hints": [
+      {
+        "level": 0,
+        "kind": "clarification",
+        "content_md": "只考虑 x∈[0,2]，不要直接把全体实数上的最小值当作本题答案。"
+      },
+      {
+        "level": 1,
+        "kind": "method",
+        "content_md": "先将二次式写成一个平方项与常数之和。"
+      },
+      {
+        "level": 2,
+        "kind": "concept",
+        "content_md": "配方后，判断使平方项为零的 x 是否落在给定区间内。"
+      },
+      {
+        "level": 3,
+        "kind": "method",
+        "content_md": "可配成 (x−3)²+4，再考察 x∈[0,2] 时 |x−3| 的大小。"
+      },
+      {
+        "level": 4,
+        "kind": "calculation",
+        "content_md": "例如，x=0 时 (x−3)²=9。接着找出给定区间内哪个 x 离 3 最近。"
+      },
+      {
+        "level": 5,
+        "kind": "answer_exposure",
+        "content_md": "f(x)=(x−3)²+4。由 x∈[0,2] 得 x−3∈[−3,−1]，因此 (x−3)²≥1，等号在 x=2 时成立。故区间上的最小值为 5，在 x=2 时取得。"
+      }
+    ],
+    "conditions_complete": true,
+    "needs_review": false
+  }
+}

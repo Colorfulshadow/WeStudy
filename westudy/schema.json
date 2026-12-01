@@ -1,0 +1,324 @@
+{
+  "$defs": {
+    "Criterion": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 600,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "dimension": {
+          "enum": [
+            "method",
+            "condition",
+            "calculation"
+          ],
+          "title": "Dimension",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 600,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "pass_condition": {
+          "maxLength": 600,
+          "minLength": 1,
+          "title": "Pass Condition",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "dimension",
+        "description",
+        "pass_condition"
+      ],
+      "title": "Criterion",
+      "type": "object"
+    },
+    "ExerciseProposal": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "public_problem_md": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Public Problem Md",
+          "type": "string"
+        },
+        "source_type": {
+          "enum": [
+            "original",
+            "adapted",
+            "course"
+          ],
+          "title": "Source Type",
+          "type": "string"
+        },
+        "source_evidence_ids": {
+          "items": {
+            "maxLength": 600,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "title": "Source Evidence Ids",
+          "type": "array"
+        },
+        "target_method_ids": {
+          "items": {
+            "maxLength": 600,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "title": "Target Method Ids",
+          "type": "array"
+        },
+        "private_rubric": {
+          "$ref": "#/$defs/Rubric"
+        },
+        "hints": {
+          "items": {
+            "$ref": "#/$defs/Hint"
+          },
+          "maxItems": 6,
+          "minItems": 1,
+          "title": "Hints",
+          "type": "array"
+        },
+        "conditions_complete": {
+          "title": "Conditions Complete",
+          "type": "boolean"
+        },
+        "needs_review": {
+          "title": "Needs Review",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "schema_version",
+        "public_problem_md",
+        "source_type",
+        "source_evidence_ids",
+        "target_method_ids",
+        "private_rubric",
+        "hints",
+        "conditions_complete",
+        "needs_review"
+      ],
+      "title": "ExerciseProposal",
+      "type": "object"
+    },
+    "Hint": {
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "enum": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "title": "Level",
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "clarification",
+            "calculation",
+            "concept",
+            "method",
+            "answer_exposure"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "content_md": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Content Md",
+          "type": "string"
+        }
+      },
+      "required": [
+        "level",
+        "kind",
+        "content_md"
+      ],
+      "title": "Hint",
+      "type": "object"
+    },
+    "Rubric": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "maxLength": 600,
+          "minLength": 1,
+          "title": "Version",
+          "type": "string"
+        },
+        "required_conditions": {
+          "items": {
+            "maxLength": 600,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 12,
+          "minItems": 1,
+          "title": "Required Conditions",
+          "type": "array"
+        },
+        "acceptable_methods": {
+          "items": {
+            "maxLength": 600,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 10,
+          "minItems": 1,
+          "title": "Acceptable Methods",
+          "type": "array"
+        },
+        "method_constraints": {
+          "items": {
+            "maxLength": 600,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Method Constraints",
+          "type": "array"
+        },
+        "criteria": {
+          "items": {
+            "$ref": "#/$defs/Criterion"
+          },
+          "maxItems": 12,
+          "minItems": 1,
+          "title": "Criteria",
+          "type": "array"
+        },
+        "solution_md": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Solution Md",
+          "type": "string"
+        },
+        "verification_notes": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Verification Notes",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "required_conditions",
+        "acceptable_methods",
+        "method_constraints",
+        "criteria",
+        "solution_md",
+        "verification_notes"
+      ],
+      "title": "Rubric",
+      "type": "object"
+    },
+    "SourceObservation": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence_id": {
+          "maxLength": 600,
+          "minLength": 1,
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "uncertain": {
+          "title": "Uncertain",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "sha256",
+        "text",
+        "uncertain"
+      ],
+      "title": "SourceObservation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "ready",
+        "blocked"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "observations": {
+      "items": {
+        "$ref": "#/$defs/SourceObservation"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Observations",
+      "type": "array"
+    },
+    "reason": {
+      "maxLength": 600,
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+    },
+    "exercise": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ExerciseProposal"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "status",
+    "observations",
+    "reason",
+    "exercise"
+  ],
+  "title": "EvidenceExerciseProposal",
+  "type": "object"
+}
