@@ -1,0 +1,112 @@
+{
+  "versions": {
+    "marker": "2.0.0",
+    "surya": "0.22.1",
+    "llama": "b11146",
+    "model_revision": "6a3a4c30e5e74446d4f8b6afd05b2f2da970f470"
+  },
+  "files": [
+    {
+      "path": "surya-2.gguf",
+      "bytes": 1266400864,
+      "sha256": "1f18abe17b1ed8b4e47ee9b1ad0e274c93daf5efbb6b29a04ff1712e37051e05",
+      "urls": [
+        "https://hf-mirror.com/datalab-to/surya-ocr-2-gguf/resolve/6a3a4c30e5e74446d4f8b6afd05b2f2da970f470/surya-2.gguf",
+        "https://huggingface.co/datalab-to/surya-ocr-2-gguf/resolve/6a3a4c30e5e74446d4f8b6afd05b2f2da970f470/surya-2.gguf"
+      ]
+    },
+    {
+      "path": "surya-2-mmproj.gguf",
+      "bytes": 204986688,
+      "sha256": "98c0563673b1657ff6d021d1e5f04af06cbf61bb40c63ac613e8bb71b42fb2c0",
+      "urls": [
+        "https://hf-mirror.com/datalab-to/surya-ocr-2-gguf/resolve/6a3a4c30e5e74446d4f8b6afd05b2f2da970f470/surya-2-mmproj.gguf",
+        "https://huggingface.co/datalab-to/surya-ocr-2-gguf/resolve/6a3a4c30e5e74446d4f8b6afd05b2f2da970f470/surya-2-mmproj.gguf"
+      ]
+    },
+    {
+      "path": "ocr_error/config.json",
+      "bytes": 647,
+      "sha256": "e11e04c98a43e1ed1eff099b4d6cb6dffbeb24fd226f709365defcb0f9e9ef83",
+      "urls": ["https://models.datalab.to/ocr_error_detection/2025_02_18/config.json"]
+    },
+    {
+      "path": "ocr_error/model.safetensors",
+      "bytes": 270664948,
+      "sha256": "42cd5698d62dcdd408628fe6d67c3e1981fc90523ca286f358f1dea8e212de3e",
+      "urls": ["https://models.datalab.to/ocr_error_detection/2025_02_18/model.safetensors"]
+    },
+    {
+      "path": "ocr_error/special_tokens_map.json",
+      "bytes": 695,
+      "sha256": "5d5b662e421ea9fac075174bb0688ee0d9431699900b90662acd44b2a350503a",
+      "urls": ["https://models.datalab.to/ocr_error_detection/2025_02_18/special_tokens_map.json"]
+    },
+    {
+      "path": "ocr_error/tokenizer.json",
+      "bytes": 2919362,
+      "sha256": "bf1b59b7b11c95f194f51708d918eea378e09d05f84c0e1656dc5180e8117088",
+      "urls": ["https://models.datalab.to/ocr_error_detection/2025_02_18/tokenizer.json"]
+    },
+    {
+      "path": "ocr_error/tokenizer_config.json",
+      "bytes": 1198,
+      "sha256": "228e2c7cc6d20d298f7a3d69b89103f6dcb0b533c0b1146a6e6b6e7bb511ae35",
+      "urls": ["https://models.datalab.to/ocr_error_detection/2025_02_18/tokenizer_config.json"]
+    },
+    {
+      "path": "ocr_error/vocab.txt",
+      "bytes": 995526,
+      "sha256": "fe0fda7c425b48c516fc8f160d594c8022a0808447475c1a7c6d6479763f310c",
+      "urls": ["https://models.datalab.to/ocr_error_detection/2025_02_18/vocab.txt"]
+    }
+  ],
+  "archives": {
+    "windows-cuda": [
+      {
+        "path": "llama.zip",
+        "bytes": 253869799,
+        "sha256": "3c806a6ceccc3dae1c743ceb1a1fb2cce5b76f40bfbd4c6b7b8afb6ef45a5807",
+        "urls": ["https://github.com/ggml-org/llama.cpp/releases/download/b11146/llama-b11146-bin-win-cuda-12.4-x64.zip"]
+      },
+      {
+        "path": "cudart.zip",
+        "bytes": 391443627,
+        "sha256": "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
+        "urls": ["https://github.com/ggml-org/llama.cpp/releases/download/b11146/cudart-llama-bin-win-cuda-12.4-x64.zip"]
+      }
+    ],
+    "windows-cpu": [
+      {
+        "path": "llama.zip",
+        "bytes": 18560055,
+        "sha256": "14cf1303ca9ac3abd94816850532f9f9a69ac66fbaca3776fc6f9061c2fac1d1",
+        "urls": ["https://github.com/ggml-org/llama.cpp/releases/download/b11146/llama-b11146-bin-win-cpu-x64.zip"]
+      }
+    ],
+    "macos": [
+      {
+        "path": "llama.tar.gz",
+        "bytes": 11189714,
+        "sha256": "1ad3f9eff80edb9dbef4259ad564d1720612ef7eea48fa4afed0e54f5f3d5711",
+        "urls": ["https://github.com/ggml-org/llama.cpp/releases/download/b11146/llama-b11146-bin-macos-arm64.tar.gz"]
+      }
+    ],
+    "linux-cuda": [
+      {
+        "path": "llama.tar.gz",
+        "bytes": 16998357,
+        "sha256": "c150306eb16b5ab696f76a8bdf810c35fd98a24e82158742e6fa28f420ff8410",
+        "urls": ["https://github.com/ggml-org/llama.cpp/releases/download/b11146/llama-b11146-bin-ubuntu-x64.tar.gz"]
+      }
+    ],
+    "linux-cpu": [
+      {
+        "path": "llama.tar.gz",
+        "bytes": 16998357,
+        "sha256": "c150306eb16b5ab696f76a8bdf810c35fd98a24e82158742e6fa28f420ff8410",
+        "urls": ["https://github.com/ggml-org/llama.cpp/releases/download/b11146/llama-b11146-bin-ubuntu-x64.tar.gz"]
+      }
+    ]
+  }
+}

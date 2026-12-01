@@ -1,0 +1,94 @@
+{
+  "name": "stt",
+  "source": "https://www.modelscope.cn/models/{model_id}/resolve/master/{path}",
+  "models": [
+    {
+      "role": "seaco-paraformer",
+      "model_id": "iic/speech_seaco_paraformer_large_asr_nat-zh-cn-16k-common-vocab8404-pytorch",
+      "files": [
+        {
+          "path": "am.mvn",
+          "bytes": 11203,
+          "sha256": "29b3c740a2c0cfc6b308126d31d7f265fa2be74f3bb095cd2f143ea970896ae5"
+        },
+        {
+          "path": "config.yaml",
+          "bytes": 3477,
+          "sha256": "6602efa95e4c7248e1d1030f7ff454a3c9af0f57c335ed87f35260cd7faec35d"
+        },
+        {
+          "path": "configuration.json",
+          "bytes": 478,
+          "sha256": "1acac324430b5a4680ef5ee2947575443ab2039a92c8a0551665f6bc9a606b41"
+        },
+        {
+          "path": "model.pt",
+          "bytes": 989763045,
+          "sha256": "3d491689244ec5dfbf9170ef3827c358aa10f1f20e42a7c59e15e688647946d1"
+        },
+        {
+          "path": "seg_dict",
+          "bytes": 8287834,
+          "sha256": "59a2ef803a3f1648ad03a2e1480db1c1ee0c0d7dc4ef4dbd16cea33944329022"
+        },
+        {
+          "path": "tokens.json",
+          "bytes": 93676,
+          "sha256": "2b20c2b12572d682afff84ce1c8d560f67b8b32a4c1f21567411d141ed352127"
+        }
+      ]
+    },
+    {
+      "role": "fsmn-vad",
+      "model_id": "iic/speech_fsmn_vad_zh-cn-16k-common-pytorch",
+      "files": [
+        {
+          "path": "am.mvn",
+          "bytes": 8040,
+          "sha256": "6820fef9687708c4fc3fab2530179c8fcea6262daa25514380056cd8f6eb1754"
+        },
+        {
+          "path": "config.yaml",
+          "bytes": 1215,
+          "sha256": "486861ca26ddb79081663b6179cb204c6bfae71c52f04aafc48a9e9d8dde1e93"
+        },
+        {
+          "path": "configuration.json",
+          "bytes": 365,
+          "sha256": "7bce8867e37d55c3dd8f672695ced18077a2be199ea529a5d432d5350fc0acba"
+        },
+        {
+          "path": "model.pt",
+          "bytes": 1721366,
+          "sha256": "b3be75be477f0780277f3bae0fe489f48718f585f3a6e45d7dd1fbb1a4255fc5"
+        }
+      ]
+    },
+    {
+      "role": "ct-punc",
+      "model_id": "iic/punc_ct-transformer_zh-cn-common-vocab272727-pytorch",
+      "files": [
+        {
+          "path": "config.yaml",
+          "bytes": 810,
+          "sha256": "a56ec10925b06fa976ad51af373396be2b13e1eb8dc62a5426b5adebaba7071d"
+        },
+        {
+          "path": "configuration.json",
+          "bytes": 373,
+          "sha256": "ebca5ff883e03585b2eec84ce80573f851658bdc61f2887db7d076afe6facd91"
+        },
+        {
+          "path": "model.pt",
+          "bytes": 291979892,
+          "sha256": "a5818bb9d933805a916eebe41eb41648f7f9caad30b4bd59d56f3ca135421916"
+        },
+        {
+          "path": "tokens.json",
+          "bytes": 4207480,
+          "sha256": "c960ab87bccea4aa15cf49a59f71973c2c330b46668048cd8da253749ec71ee3"
+        }
+      ]
+    }
+  ]
+}

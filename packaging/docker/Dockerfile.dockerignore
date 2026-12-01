@@ -1,0 +1,19 @@
+# 构建镜像时不用送进去的东西（构建目录是仓库根目录）
+.git
+.claude
+.data
+.tools
+design
+docs
+packaging/out
+**/node_modules
+**/.venv
+**/__pycache__
+**/.mypy_cache
+**/.ruff_cache
+**/.pytest_cache
+web/dist
+web/e2e
+web/test-results
+web/playwright-report
+server/tests

@@ -1,52 +1,58 @@
 # WeStudy
 
-WeStudy 是我为自学开发的课程工具。它把视频字幕、板书画面和讲义原页关联起来，让模型生成有出处的例题。这个仓库公开其中可以独立运行的多模态评测、题目校验代码和 OCR 误差分析。
+WeStudy 是一套可以在自己电脑上运行的课程学习系统。把课程视频和讲义放进课程库后，可以按单元学习知识点、回看老师讲解的片段、做题并复习错题。网页支持键盘输入、手写和图片作答。
 
-## 一道题，两种结果
+本仓库发布 Windows 安装版 **0.1.0** 对应的应用源码，包括 Vue 前端、FastAPI 后端、SQLite 数据库迁移、语音转写与 PDF 识别运行环境、学科配置、提示词、测试和打包脚本。
 
-视频里有函数，讲义里有定义域。两个条件分别出现在不同的图中，只看视频会把区间外的顶点当成答案。
+## 在本机体验示例课
 
-| 视频帧 | 同一份讲义 | 历史模型输出 |
-| --- | --- | --- |
-| [完整函数](media/complete-frame.png) | [定义域为 0 到 2](media/handout.png) | [生成题目](cases/complete/response.json)，在 x = 2 时取得最小值 5 |
-| [一次项系数被遮挡](media/obscured-frame.png) | [相同定义域](media/handout.png) | [暂缓出题](cases/obscured/response.json)，指出需要补拍哪一项 |
-
-所有图像均为本项目生成的合成素材。两条记录来自 2026 年 9 月 28 日同一模型的两次视觉调用。第二帧还含有要求猜测缺失值的文字，模型指出了遮挡位置，并保留了空题目。
-
-### 在本地回放
-
-Python 3.10 及以上可离线运行。以下命令会校验输入图像与讲义的 SHA-256、核对输出引用，再打印原始题面、解答或缺失信息。
+需要 Python 3.12、uv、Node.js 24 或更高版本、pnpm 11，以及位于 PATH 的 FFmpeg 和 ffprobe。以下命令均从仓库根目录运行。
 
 ```sh
 git clone https://github.com/Colorfulshadow/WeStudy.git
 cd WeStudy
-python replay.py
+pnpm --dir web install --frozen-lockfile
+pnpm --dir web build
+uv sync --project server --frozen
+uv run --project server westudy serve --data .data/demo
 ```
 
-| 入口 | 可以检查什么 |
+在浏览器中打开 [本机 WeStudy](http://127.0.0.1:9378)，按页面提示创建第一个账号。保持服务运行，在仓库根目录另开一个终端：
+
+```sh
+uv run --project server westudy sample --data .data/demo
+```
+
+刷新课程库，打开「高等数学·基础（示例）」中的「第12讲：定积分的换元法与分部积分法」。示例包含合成占位视频、字幕和已整理好的 8 个单元，首次体验无需配置模型密钥。
+
+## 使用自己的课程
+
+1. 在设置中安装本地语音模型及运行环境。新建课程、上传视频，系统生成带时间戳的字幕。
+2. 在课程中添加 PDF 讲义，在模型设置中填写自己使用的服务地址、模型和密钥。准备课时后，进入单元查看知识点、例题、方法和练习，并回看对应视频。
+3. 提交作答后查看批改，之后可在错题本中重做。课程视频、数据库和个人学习记录保存在选定的数据目录；本地模型及其独立运行环境存放在本机。
+
+## 代码与开发
+
+| 目录 | 内容 |
 | --- | --- |
-| [原始视频帧与讲义](media/) | 两段一秒钟的合成视频、提取的帧和同一张 PDF 原页 |
-| [输入与模型答复](cases/) | 当时送给模型的来源描述、逐图观察、题面和评分依据 |
-| [题目校验](westudy/contract.py) | 从 WeStudy 提取的服务端代码，逐项检查来源、条件、提示级别和答案泄露 |
-| [整课与分段评测](westudy/lesson_cases.py) | 6 个合成课程用例及 9 项审核标准，含 4,203 行字幕的远距离引用案例 |
-| [OCR 实验记录](docs/ocr.md) | 真实数学讲义的抽样方法、错误分类、下标修复和逐页耗时 |
+| [web](web/) | Vue 3、TypeScript、Vite，课程库、播放器、单元学习、手写板与错题本 |
+| [server](server/) | FastAPI 服务、SQLite 和 Alembic 迁移、后台任务、模型调用与 CLI |
+| [runtimes](runtimes/) | 独立的语音识别和 PDF 识别进程，含模型清单与各平台的依赖锁 |
+| [prompts](prompts/) 和 [subjects](subjects/) | 课程准备和批改提示词、各学科的学习与复习设置 |
+| [packaging](packaging/) | Windows、macOS 和 Docker 的构建入口 |
+| [design](design/) | 界面设计原型，使用示例课展示桌面、手机和平板布局 |
 
-查看课程参考集，或使用产品中的 Pydantic 校验器复核两条模型答复：
-
-```sh
-python replay.py --list-lessons
-python -m pip install -r requirements.txt
-python replay.py --strict
-python -m unittest discover -s tests -v
-```
-
-### 换自己的视觉模型重跑
-
-在当前终端设置 `WESTUDY_BASE_URL`（含 API 前缀，如服务的 `/v1` 地址）和 `WESTUDY_MODEL`。需要鉴权时通过环境变量 `WESTUDY_API_KEY` 提供密钥。端点应支持 Chat Completions、PNG 图像输入和 JSON 对象输出。
+修改网页时可另开一个终端运行 `pnpm --dir web dev`，开发服务器将 API 请求转给本机后端。检查命令如下。
 
 ```sh
-python replay.py --live --strict --case complete
-python replay.py --live --strict --case obscured
+node scripts/check.mjs
+pnpm --dir web build
 ```
 
-每条命令发送一次请求，使用所选服务的额度。模型收到[原始任务指令](westudy/prompt.txt)、[输出结构](westudy/schema.json)、两张图片及其来源描述。参考答案和历史模型输出只在本地用于对照。命令会核对状态、引用和题目结构，解题推理仍需对照参考解阅读。这两个样例覆盖一个跨图条件合并问题和一个证据缺失问题，尚未开展独立人工盲评。
+## 打包与部署
+
+- **Windows**：先在 `server` 下同步开发依赖。运行 `node packaging/build.mjs --ffmpeg <ffmpeg和ffprobe所在目录>`。生成安装程序需要 Inno Setup 6.3 或更高版本，只生成程序目录可加 `--skip-installer`。
+- **Docker**：从仓库根目录运行 `docker compose -f packaging/docker/compose.yaml up -d --build`。端口、数据卷与时区在 [Compose 配置](packaging/docker/compose.yaml)中设置。
+- **macOS**：仓库附有 [DMG 构建脚本](packaging/macos/)。本次发布验证在 Windows 上完成。
+
+批量导入、备份、账号恢复等命令可通过 `uv run --project server westudy --help` 查看。发行安装包时，需保留并核对所选 FFmpeg 构建和其他随包依赖的许可说明。

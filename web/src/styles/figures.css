@@ -1,0 +1,258 @@
+/* 正文里的图和表（lib/diagram）：坐标图、树、Mermaid 图，以及 Markdown 表格。
+   只在 .rich 里面生效。SVG 按宽度缩放；线宽和文字按屏幕像素算，不跟着缩（树的节点文字除外）。 */
+
+/* ---------- 外框 ---------- */
+
+.rich .plot,
+.rich .diagram {
+  width: 100%;
+  margin: 14px auto;
+}
+.rich .plot-box {
+  position: relative;
+  width: 100%;
+}
+/* 树的节点文字要待在圆圈里：图缩小时字跟着缩（--w 是图的自然宽度） */
+.rich .plot-scaled {
+  container-type: inline-size;
+}
+.rich .plot-scaled .plot-label {
+  font-size: min(15px, calc(1500cqw / var(--w)));
+}
+.rich .plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.rich .plot svg * {
+  vector-effect: non-scaling-stroke;
+}
+
+/* ---------- 坐标图 ---------- */
+
+.rich .plot-grid {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.rich .plot-axis,
+.rich .plot-tick {
+  fill: none;
+  stroke: var(--ink2);
+  stroke-width: 1.2;
+}
+.rich .plot-axis-head {
+  fill: var(--ink2);
+}
+.rich .plot-curve,
+.rich .plot-line,
+.rich .plot-mark {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rich .plot-curve {
+  stroke-width: 2.2;
+}
+.rich .plot-line {
+  stroke-width: 1.8;
+}
+.rich .plot-mark {
+  stroke-width: 1.3;
+}
+.rich .plot .dash {
+  stroke-dasharray: 6 5;
+}
+.rich .plot-head {
+  fill: currentColor;
+}
+.rich .plot-fill {
+  fill: currentColor;
+  fill-opacity: 0.16;
+}
+.rich .plot-dot {
+  fill: currentColor;
+}
+.rich .plot-dot.open {
+  fill: var(--bg);
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+/* 数轴上的区间画粗一点 */
+.rich .plot-graph .plot-line.c1,
+.rich .plot-graph .plot-line.c2,
+.rich .plot-graph .plot-line.c3,
+.rich .plot-graph .plot-line.c4 {
+  stroke-width: 2.4;
+}
+
+/* ---------- 树 ---------- */
+
+.rich .tree-edge {
+  fill: none;
+  stroke: var(--ink2);
+  stroke-width: 1.5;
+}
+.rich .tree-node {
+  fill: var(--bg);
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+.rich .tree-node.hl {
+  fill: color-mix(in srgb, var(--plot-1) 16%, var(--bg));
+  stroke: var(--plot-1);
+}
+/* 红黑树的“黑”在深色模式下也是黑的，用描边和底色区分 */
+.rich .tree-node.black {
+  fill: #1d1d1f;
+  stroke: var(--ink2);
+}
+/* 红黑树的“红”是数据本身的颜色，不是判题的红笔 */
+.rich .tree-node.red {
+  fill: var(--red);
+  stroke: var(--red);
+}
+.rich .plot-label.tree-text {
+  text-shadow: none;
+}
+.rich .plot-label.tree-text.black,
+.rich .plot-label.tree-text.red {
+  color: #ffffff;
+}
+.rich .plot-label.tree-edge-label {
+  color: var(--ink2);
+  font-size: min(13px, calc(1300cqw / var(--w)));
+}
+
+/* ---------- 颜色（四种曲线色，红色留给判题） ---------- */
+
+.rich .plot .c1 {
+  color: var(--plot-1);
+}
+.rich .plot .c2 {
+  color: var(--plot-2);
+}
+.rich .plot .c3 {
+  color: var(--plot-3);
+}
+.rich .plot .c4 {
+  color: var(--plot-4);
+}
+.rich .plot .gray {
+  color: var(--ink3);
+}
+.rich .plot .ink {
+  color: var(--ink);
+}
+
+/* ---------- 叠在图上的文字 ---------- */
+
+.rich .plot-label {
+  position: absolute;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  /* 压在线上时也看得清 */
+  text-shadow:
+    0 0 2px var(--bg),
+    0 0 2px var(--bg),
+    0 0 4px var(--bg);
+}
+.rich .plot-label .katex {
+  font-size: 1em;
+}
+.rich .plot-num {
+  color: var(--ink2);
+  font-family: var(--math);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.rich .plot-axis-name {
+  color: var(--ink2);
+}
+
+/* ---------- Mermaid（流程图、时序图……） ---------- */
+
+.rich .diagram-mermaid {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  text-align: center;
+}
+.rich .diagram-mermaid svg {
+  height: auto;
+  margin: 0 auto;
+  font-weight: 400;
+}
+/* 画好之前：一块浅灰底，不让原文闪一下 */
+.rich .diagram-pending {
+  min-height: 96px;
+  margin: 14px 0;
+  border-radius: var(--r-card);
+  background: var(--side);
+}
+.rich .diagram-pending .plot-raw {
+  visibility: hidden;
+  margin: 0;
+}
+
+/* 写错、画不出来的图：显示原文 */
+.rich .plot-raw {
+  margin: 10px 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  border-radius: var(--r-ctl);
+  background: var(--fill);
+  font-size: 13px;
+  white-space: pre;
+}
+.rich .plot-raw code {
+  padding: 0;
+  background: none;
+}
+
+/* ---------- 表格（真值表、状态表、对比表） ---------- */
+
+.rich table {
+  display: block;
+  max-width: 100%;
+  margin: 12px 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.rich th,
+.rich td {
+  min-width: 3em;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.rich th {
+  border-bottom-color: var(--ink3);
+  color: var(--ink2);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- 甘特图、时空图 ---------- */
+
+.rich .gantt-bar {
+  fill: currentColor;
+  fill-opacity: 0.2;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+.rich .plot-label.gantt-name {
+  color: var(--ink2);
+}
+.rich .plot-label.gantt-text {
+  text-shadow: none;
+  font-size: min(13px, calc(1300cqw / var(--w)));
+}

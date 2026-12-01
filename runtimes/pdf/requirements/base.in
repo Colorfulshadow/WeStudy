@@ -1,0 +1,7 @@
+# PDF 识别运行环境。识别模型（Surya）跑在 llama.cpp 里，这里的 PyTorch 只给一个小的分类模型用，CPU 版就够。
+marker-pdf==2.0.0
+surya-ocr==0.22.1
+markdownify==1.2.3
+openai==2.54.0
+torch==2.14.1
+torchvision==0.29.1

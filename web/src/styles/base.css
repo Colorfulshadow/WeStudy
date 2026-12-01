@@ -1,0 +1,335 @@
+/* 重置、字体、焦点环、减少动态效果，以及全站共用的少量类。 */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html,
+body {
+  background: var(--bg);
+}
+
+body {
+  font-family: var(--font);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+#app {
+  min-height: 100dvh;
+}
+
+p,
+h1,
+h2,
+h3,
+li {
+  text-wrap: pretty;
+}
+
+h1 {
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 600;
+}
+
+h2 {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+img,
+svg,
+video,
+canvas {
+  display: block;
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* 数字一律等宽 */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 图标按钮：44×44 的点击区 */
+.icon-btn {
+  position: relative; /* 整行可点的列表里，按钮要盖在行链接上面 */
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--ink2);
+  transition: background var(--t-fast);
+}
+
+@media (hover: hover) {
+  .icon-btn:hover:not(:disabled) {
+    background: var(--fill);
+  }
+}
+
+/* 小标签：AI 补充 / 标准知识 / 仅讲框架 */
+.tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  background: var(--fill);
+  color: var(--ink2);
+  font-size: 12px;
+  font-weight: 500;
+  vertical-align: 3px;
+  white-space: nowrap;
+}
+
+/* 行内的红色角标：今天到期的题数 */
+.badge {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--red);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-grid;
+  place-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 菜单这类浮层要盖在面板和它的遮罩（z-index 50、51）上面：面板里也会用到菜单 */
+[data-reka-popper-content-wrapper] {
+  z-index: 60 !important;
+}
+
+/* 面板（ui/Dialog 和 ui/Sheet 共用）。
+   电脑和平板：居中，或从右侧滑出；手机：从底部升起、几乎占满屏幕。 */
+.ov-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--scrim);
+  animation: ov-fade 0.2s ease-out;
+}
+.ov-scrim[data-state='closed'] {
+  animation: ov-fade 0.15s ease-in reverse forwards;
+}
+.ov-panel {
+  position: fixed;
+  z-index: 51;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  box-shadow: var(--shadow-pop);
+}
+.ov-center {
+  top: 50%;
+  left: 50%;
+  width: min(560px, calc(100vw - 48px));
+  max-height: min(720px, calc(100dvh - 48px));
+  border-radius: 16px;
+  transform: translate(-50%, -50%);
+  animation: ov-pop 0.22s var(--ease-out);
+}
+.ov-center[data-state='closed'] {
+  animation: ov-fade 0.15s ease-in reverse forwards;
+}
+.ov-sm {
+  width: min(400px, calc(100vw - 48px));
+}
+.ov-lg {
+  width: min(920px, calc(100vw - 48px));
+  height: min(860px, calc(100dvh - 48px));
+  max-height: none;
+}
+.ov-side {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(440px, 100vw);
+  animation: ov-slide 0.25s var(--ease-out);
+}
+.ov-side[data-state='closed'] {
+  animation: ov-slide 0.2s ease-in reverse forwards;
+}
+.ov-side-wide {
+  width: min(600px, 100vw);
+}
+.ov-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 6px 8px 6px 20px;
+}
+.ov-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ov-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 20px 20px;
+}
+.ov-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px calc(12px + var(--bottom));
+  border-top: 1px solid var(--line);
+}
+@keyframes ov-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ov-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.98);
+  }
+}
+@keyframes ov-slide {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes ov-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (max-width: 599px) {
+  h1 {
+    font-size: 28px;
+    line-height: 36px;
+  }
+  .ov-panel.ov-center,
+  .ov-panel.ov-side {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: auto;
+    max-height: calc(100dvh - var(--top) - 20px);
+    border-radius: 16px 16px 0 0;
+    transform: none;
+    animation: ov-rise 0.28s var(--ease-out);
+    touch-action: pan-y;
+  }
+  .ov-panel.ov-side,
+  .ov-panel.ov-lg {
+    height: calc(100dvh - var(--top) - 20px);
+  }
+  .ov-panel.ov-center[data-state='closed'],
+  .ov-panel.ov-side[data-state='closed'] {
+    animation: ov-rise 0.2s ease-in reverse forwards;
+  }
+  /* 顶部的小横条：提示可以往下拉关闭 */
+  .ov-head {
+    position: relative;
+    padding-top: 14px;
+    touch-action: none;
+  }
+  .ov-head::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    margin-left: -18px;
+    border-radius: 2px;
+    background: var(--todo);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

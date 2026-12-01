@@ -1,0 +1,70 @@
+[project]
+name = "westudy"
+version = "0.1.0"
+description = "WeStudy 服务：把课程视频整理成可以学、可以练的单元"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "python-multipart",
+    "pydantic",
+    "sqlalchemy",
+    "alembic",
+    "argon2-cffi",
+    "cryptography",
+    "pyyaml",
+    "openai",
+    "anthropic",
+    "httpx2",
+    "pypdfium2",
+    "pillow",
+    "uv>=0.12.23",
+    "psycopg[binary]>=3.3.6",
+    "pystray>=0.19.5",
+]
+
+[project.scripts]
+westudy = "westudy.cli:main"
+
+[dependency-groups]
+dev = [
+    "ruff",
+    "mypy",
+    "pytest",
+    "types-pyyaml",
+    "httpx>=0.28.1",
+    "pyinstaller>=6.22.3",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["westudy"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["westudy/migrations/versions"]  # 自动生成的迁移
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008"]  # FastAPI 的 Depends() 写在默认参数里
+
+[tool.ruff.lint.per-file-ignores]
+"westudy/sample.py" = ["E501"]  # 示例课的正文，长公式不折行
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+exclude = ["westudy/migrations/"]
+
+[[tool.mypy.overrides]]
+module = ["pypdfium2.*", "argon2.*", "pystray.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["error::sqlalchemy.exc.SADeprecationWarning"]

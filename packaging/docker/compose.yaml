@@ -1,0 +1,26 @@
+# WeStudy 在 Linux 服务器上运行。
+#   启动：docker compose -f packaging/docker/compose.yaml up -d --build
+#   然后打开 http://服务器地址:9378 ，第一次打开时创建管理员账号。
+#   更新：拉取新代码后再运行一次上面的命令，数据目录不动。
+#   命令行工具：docker compose -f packaging/docker/compose.yaml exec westudy westudy reset-password
+services:
+  westudy:
+    image: westudy
+    build:
+      context: ../..
+      dockerfile: packaging/docker/Dockerfile
+    restart: unless-stopped
+    init: true
+    ports:
+      # 谁能访问由这里决定。只让这台服务器自己访问（前面再加 HTTPS 反向代理）的话，
+      # 改成 "127.0.0.1:9378:9378"
+      - "9378:9378"
+    environment:
+      # 你所在的时区：到期重做的日期、每日调用上限、用量按天统计，都按这个时区的日期算
+      TZ: Asia/Shanghai
+    volumes:
+      # 数据目录：视频很占空间，把冒号前面换成大硬盘上的路径
+      - ./data:/data
+    # 有 NVIDIA 显卡（已经装好 NVIDIA Container Toolkit）时，去掉下面这一行的注释，
+    # 语音识别就会用显卡
+    # gpus: all

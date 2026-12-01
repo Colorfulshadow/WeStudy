@@ -1,0 +1,7 @@
+# 语音识别运行环境的直接依赖（版本沿用旧系统里验证过的组合）。
+# PyTorch 按平台另选，见同目录的 torch-*.in；锁文件由 scripts/lock_runtimes.py 生成。
+funasr==1.4.1
+modelscope==1.39.1
+numpy==2.4.6
+soundfile==0.14.0
+jieba==0.42.1

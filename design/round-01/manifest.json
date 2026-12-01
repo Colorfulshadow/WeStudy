@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "project": "WeStudy",
+  "brief": "把 4 小时的课整理成几个单元来学：读知识点和例题，自己做一题并被批改，需要时回看老师原话。每个小样默认显示课时页（学习视图）；点左上角「‹」或底部标签「课程」看课程库，点“继续学习”回到课时页；点「提交」看批改后的样子。",
+  "round": "01",
+  "candidates": [
+    {
+      "id": "a-handout",
+      "name": "A 讲义与红笔",
+      "concept": "在一份排得很好的讲义上学，老师的红笔就在页边",
+      "typography": "系统无衬线（苹方 / 微软雅黑）；单元标题 32/40 中粗，正文 17/30，辅助 13；公式用 Cambria Math",
+      "palette": ["#FFFFFF", "#F5F5F7", "#1D1D1F", "#6E6E73", "#D4372C"],
+      "traits": ["三栏：单元列表 · 正文 · 页边来源", "红笔只用于判题和到期数字", "排版封面，科目用极浅底色区分", "提交后红笔画出判定"],
+      "kind": "html",
+      "source": "a-handout.html",
+      "interactive": true
+    },
+    {
+      "id": "b-timeline",
+      "name": "B 时间条",
+      "concept": "一眼看到 4 小时被压成了几段",
+      "typography": "系统无衬线 + 大号等宽数字；时长 28px 粗体，正文 17/30",
+      "palette": ["#FAFAFA", "#2B2B2E", "#3A5BD9", "#DFE5FA", "#138A7A"],
+      "traits": ["顶部通栏时间条：单元按视频时长分段，闲话为斜纹", "白卡片分区", "课程卡片是课时进度条码", "科目色：数学靛蓝、英语青绿"],
+      "kind": "html",
+      "source": "b-timeline.html",
+      "interactive": true
+    },
+    {
+      "id": "c-stepper",
+      "name": "C 一次一件事",
+      "concept": "像有个助教一页一页带着学",
+      "typography": "正文 18/32 系统无衬线；标题、口诀和封面用宋体",
+      "palette": ["#F4F2EC", "#FFFDF8", "#23211E", "#24584A", "#A8650A"],
+      "traits": ["单列卡片，一步一步往下走", "黑板绿口诀板和课程封面", "电脑上用顶部悬浮标签栏代替侧栏", "底部大号「继续」按钮"],
+      "kind": "html",
+      "source": "c-stepper.html",
+      "interactive": true
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>C 一次一件事</title>
+<script defer src="vendor/alpine.min.js"></script>
+<style>
+:root{
+  --paper:#f4f2ec; --card:#fffdf8; --ink:#23211e; --ink2:#6b675f; --ink3:#9a958b;
+  --line:rgba(35,33,30,.1); --board:#24584a; --board2:#2e6b5b; --chalk:#f7f5ee; --chalk2:rgba(247,245,238,.72);
+  --amber:#a8650a;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+  --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","SimSun",serif;
+  --mathf:"Cambria Math","STIX Two Math","Times New Roman",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--paper)}
+body{font-family:var(--sans);color:var(--ink);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+p,h1,h2,h3{text-wrap:pretty}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.m{font-family:var(--mathf);font-size:19px}
+
+/* ---------- lesson ---------- */
+.top{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:56px;padding:0 12px;background:rgba(244,242,236,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.icon-btn{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--ink2)}
+.picker{justify-self:center;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;background:rgba(35,33,30,.06);font-size:14px;font-weight:600}
+.picker span{color:var(--ink2);font-weight:500}
+.progress{display:flex;gap:4px;max-width:600px;margin:4px auto 0;padding:0 20px}
+.progress i{flex:1;height:4px;border-radius:2px;background:rgba(35,33,30,.1)}
+.progress i.d{background:var(--board)}
+.progress i.c{background:linear-gradient(90deg,var(--board) 40%,rgba(35,33,30,.1) 40%)}
+.stage{max-width:600px;margin:0 auto;padding:22px 20px 170px}
+.steplabel{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--board);margin-bottom:12px}
+.steplabel span:last-child{color:var(--ink3);font-weight:500;font-variant-numeric:tabular-nums}
+.stack{position:relative;isolation:isolate}
+.stack::before,.stack::after{content:"";position:absolute;left:16px;right:16px;bottom:-10px;height:20px;border-radius:0 0 20px 20px;background:#faf7f0;box-shadow:0 1px 2px rgba(35,33,30,.1),0 0 0 1px rgba(35,33,30,.05);z-index:-1}
+.stack::after{left:32px;right:32px;bottom:-20px;z-index:-2;background:#f6f3eb}
+.card{position:relative;background:var(--card);border-radius:20px;padding:26px 24px 24px;box-shadow:0 1px 2px rgba(35,33,30,.06),0 8px 24px rgba(35,33,30,.06)}
+.card h1{font-family:var(--serif);font-size:30px;line-height:40px;font-weight:700;margin-bottom:12px}
+.card p{font-size:18px;line-height:32px}
+.board{margin:18px 0;border-radius:14px;background:var(--board);color:var(--chalk);padding:20px 18px;text-align:center}
+.board .big{font-family:var(--serif);font-size:34px;letter-spacing:.18em;font-weight:700}
+.board .sub{margin-top:6px;font-size:14px;color:var(--chalk2)}
+.listen{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;margin-top:6px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--board);font-variant-numeric:tabular-nums}
+.listen svg{width:10px;height:10px;fill:currentColor}
+.tag{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:rgba(35,33,30,.06);color:var(--ink2);font-family:var(--sans);font-size:12px;font-weight:600;vertical-align:6px}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:12px 20px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(244,242,236,0),var(--paper) 30%)}
+.dock .inner{max-width:600px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.go{flex:1;height:54px;border-radius:16px;background:var(--board);color:var(--chalk);font-size:17px;font-weight:700;transition:transform .08s}
+.go:active{transform:scale(.98)}
+.prev{height:54px;padding:0 16px;color:var(--ink2);font-weight:600}
+.answer{margin:14px 0;padding:14px 16px;border-radius:14px;background:var(--paper);font-family:var(--mathf);font-size:18px;line-height:32px}
+.tools{display:flex;gap:8px}
+.tools button{height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--ink2)}
+.result{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.stamp{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;border:3px solid var(--amber);color:var(--amber);font-family:var(--serif);font-size:18px;font-weight:700;transform:rotate(-8deg)}
+.fb p{font-size:16px;line-height:28px}
+.fb b{color:var(--ink2);margin-right:8px}
+.added{margin-top:8px;font-size:13px;font-weight:600;color:var(--board)}
+
+/* ---------- library ---------- */
+.nav{position:sticky;top:0;z-index:5;display:flex;justify-content:center;padding:14px 0 6px;background:linear-gradient(180deg,var(--paper) 70%,rgba(244,242,236,0))}
+.pill{display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(255,253,248,.9);box-shadow:0 1px 2px rgba(35,33,30,.08),0 0 0 1px var(--line)}
+.pill a{height:36px;padding:0 18px;border-radius:999px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--ink2)}
+.pill a.on{background:var(--board);color:var(--chalk)}
+.pill .badge{min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--amber);color:#fff;font-size:11px;display:grid;place-items:center}
+.lib{max-width:960px;margin:0 auto;padding:18px 32px 120px}
+.hero{display:grid;grid-template-columns:1fr auto;align-items:end;gap:24px;border-radius:24px;background:var(--board);color:var(--chalk);padding:28px 30px}
+.hero .k{font-size:13px;color:var(--chalk2);font-weight:600}
+.hero h2{font-family:var(--serif);font-size:32px;line-height:42px;font-weight:700;margin:6px 0 10px}
+.hero .n{font-size:15px;color:var(--chalk2)}
+.hero .go{flex:none;width:160px;background:var(--chalk);color:var(--board)}
+.sec{display:flex;align-items:baseline;gap:10px;margin:34px 0 14px}
+.sec h3{font-family:var(--serif);font-size:24px;font-weight:700}
+.sec span{font-size:13px;color:var(--ink3)}
+.shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.book{aspect-ratio:3/4;border-radius:14px;background:var(--board);color:var(--chalk);padding:16px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.book.alt{background:#2c4f63}.book.alt2{background:#5a3f2e}
+.book .t{font-family:var(--serif);font-size:22px;line-height:30px;font-weight:700}
+.book .s{font-size:12px;color:var(--chalk2)}
+.meta{margin-top:8px;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.search{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;margin-bottom:16px;border-radius:12px;background:rgba(35,33,30,.06);color:var(--ink3);font-size:14px}
+.search svg{width:16px;height:16px}
+.tabbar{display:none}
+
+@media (max-width:1023px){
+  .nav{display:none}
+  .tabbar{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:6;padding:6px 0 calc(6px + env(safe-area-inset-bottom));background:rgba(244,242,236,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+  .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:48px;font-size:11px;color:var(--ink3);position:relative}
+  .tab.on{color:var(--board)}
+  .tab .badge{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--amber);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+  .lib{padding:16px 20px 110px}
+  .shelf{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+}
+@media (max-width:599px){
+  .card{padding:22px 18px 20px}
+  .card h1{font-size:26px;line-height:36px}
+  .card p{font-size:17px;line-height:30px}
+  .board .big{font-size:28px;letter-spacing:.12em}
+  .hero{grid-template-columns:1fr;padding:22px 20px}
+  .hero h2{font-size:26px;line-height:36px}
+  .hero .go{width:100%}
+  .shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .libtitle{display:flex}
+}
+.libtitle{display:none;align-items:center;justify-content:space-between;margin:4px 0 12px}
+.libtitle h1{font-family:var(--serif);font-size:30px;font-weight:700}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body x-data="{ state: new URLSearchParams(location.search).get('state') || 'lesson' }">
+
+<!-- ===================== 课时页 ===================== -->
+<div x-show="state !== 'library'">
+  <header class="top">
+    <a class="icon-btn" href="#" aria-label="返回高等数学" @click.prevent="state = 'library'"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <button class="picker">第 3/8 单元 <span>分部积分法</span><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button class="icon-btn" aria-label="看视频"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/></svg></button>
+  </header>
+  <div class="progress" aria-label="单元进度"><i class="d"></i><i class="d"></i><i class="c"></i><i></i><i></i><i></i><i></i><i></i></div>
+
+  <main class="stage">
+    <!-- 知识点卡 -->
+    <div x-show="state !== 'graded'">
+      <div class="steplabel"><span>知识点 2</span><span>第 2 步，共 5 步</span></div>
+      <div class="stack">
+        <section class="card">
+          <h1>选 u 的顺序<span class="tag">标准知识</span></h1>
+          <p>用分部积分时，乘积里哪个当 <span class="m">u</span>，决定了算下去是变简单还是变复杂。按下面的顺序，越靠前越优先作 <span class="m">u</span>：</p>
+          <div class="board">
+            <div class="big">反 对 幂 指 三</div>
+            <div class="sub">反三角 · 对数 · 幂 · 指数 · 三角</div>
+          </div>
+          <p><span class="m">x·eˣ</span> 取 <span class="m">u = x</span>；<span class="m">x·ln x</span> 取 <span class="m">u = ln x</span>。</p>
+          <a class="listen" href="#"><svg viewBox="0 0 10 10"><path d="M1 0l9 5-9 5z"/></svg>听老师讲 1:15:40</a>
+        </section>
+      </div>
+    </div>
+
+    <!-- 练习卡（提交后） -->
+    <div x-show="state === 'graded'" style="display:none">
+      <div class="steplabel"><span>自己做一题</span><span>第 5 步，共 5 步</span></div>
+      <section class="card">
+        <div class="result"><span class="stamp">半对</span><span style="font-size:14px;color:var(--ink2)">已批改</span></div>
+        <h1 style="font-size:24px;line-height:34px">计算 <span class="m">∫ x ln x dx</span></h1>
+        <div class="answer">原式 = (x² / 2) ln x − x² / 4</div>
+        <div class="fb">
+          <p><b>评价</b><span class="m">u</span> 选对了，最后漏了常数 <span class="m">C</span>。</p>
+          <p><b>下一步</b>不定积分的结果检查是否带 <span class="m">+C</span>。</p>
+          <p class="added">已加入错题本 · 分部积分法</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="dock">
+    <div class="inner">
+      <button class="prev">‹ 上一步</button>
+      <button class="go" x-text="state === 'graded' ? '下一单元：区间再现' : '继续'">继续</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 课程库 ===================== -->
+<div x-show="state === 'library'" style="display:none">
+  <nav class="nav"><div class="pill"><a class="on" href="#">课程</a><a href="#">错题本<span class="badge">5</span></a><a href="#">设置</a></div></nav>
+  <main class="lib">
+    <div class="libtitle"><h1>课程</h1><button class="icon-btn" aria-label="上传视频"><svg class="i" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></button></div>
+    <div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>搜索课程、课时、单元、资料</div>
+
+    <section class="hero">
+      <div>
+        <p class="k">接着学 · 高等数学·基础 · 第12讲</p>
+        <h2>定积分的换元法与分部积分法</h2>
+        <p class="n">第 3/8 单元 · 下一步：选 u 的顺序</p>
+      </div>
+      <button class="go" @click="state = 'lesson'">继续</button>
+    </section>
+
+    <div class="sec"><h3>数学</h3><span>4 门课程</span></div>
+    <div class="shelf">
+      <div><div class="book"><span class="t">高等数学<br>基础</span><span class="s">数学</span></div><p class="meta">40 课时 · 已学 11</p></div>
+      <div><div class="book"><span class="t">线性代数<br>强化</span><span class="s">数学</span></div><p class="meta">18 课时 · 已学 4</p></div>
+      <div><div class="book"><span class="t">概率论<br>基础</span><span class="s">数学</span></div><p class="meta">22 课时 · 未开始</p></div>
+      <div><div class="book"><span class="t">数学真题<br>精讲</span><span class="s">数学</span></div><p class="meta">3 个课时整理中</p></div>
+    </div>
+    <div class="sec"><h3>英语</h3><span>2 门课程</span></div>
+    <div class="shelf">
+      <div><div class="book alt"><span class="t">考研英语<br>阅读</span><span class="s">英语</span></div><p class="meta">24 课时 · 已学 7</p></div>
+      <div><div class="book alt"><span class="t">考研英语<br>写作</span><span class="s">英语</span></div><p class="meta">12 课时 · 未开始</p></div>
+    </div>
+  </main>
+  <nav class="tabbar">
+    <a class="tab on" href="#"><svg class="i" viewBox="0 0 24 24" style="width:24px;height:24px"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg>课程</a>
+    <a class="tab" href="#"><svg class="i" viewBox="0 0 24 24" style="width:24px;height:24px"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 12l2.2 2.2L15.5 9"/></svg>错题本<span class="badge">5</span></a>
+    <a class="tab" href="#"><svg class="i" viewBox="0 0 24 24" style="width:24px;height:24px"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>设置</a>
+  </nav>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,13 @@
+# pnpm 的项目设置（不是多包工作区，只是 pnpm 10 之后设置放在这个文件里）
+
+# 依赖锁定精确版本（DESIGN.md 4.2）
+savePrefix: ''
+
+allowBuilds:
+  # vue-demi 的安装脚本只是在 Vue 2 / 3 之间切换，默认就是 Vue 3，不需要运行
+  vue-demi: false
+
+peerDependencyRules:
+  allowedVersions:
+    # openapi-typescript 只在生成类型时用到 TypeScript 的打印接口，6.0 可用
+    'openapi-typescript>typescript': '6'

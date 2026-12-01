@@ -1,0 +1,125 @@
+/* 设计变量：取自第 2 轮原型 design/round-02/lesson.html（方向 A：讲义与红笔 + 时间条）。
+   纸白、墨、一支红笔；深浅色只跟随系统。 */
+:root {
+  --bg: #ffffff;
+  --side: #f5f5f7;
+  --ink: #1d1d1f;
+  --ink2: #6e6e73;
+  --ink3: #8e8e93;
+  --line: rgba(0, 0, 0, 0.1);
+  --fill: #ebebf0;
+  --thumb: #ffffff;
+  --on-solid: #ffffff;
+  --red: #d4372c; /* 只用于判题、到期数字和删除确认 */
+  --amber: #b26b00; /* 中断提示 */
+  --focus: #0071e3;
+
+  /* 时间条：未学、闲话斜纹 */
+  --todo: #e3e3e8;
+  --hatch1: #ececf0;
+  --hatch2: #f7f7f9;
+
+  /* 手写板 */
+  --paper: #ffffff;
+  --stroke: #1d1d1f;
+  --dot: rgba(0, 0, 0, 0.13);
+
+  /* 坐标图里的曲线（lib/plot.ts）：红色留给判题，不用 */
+  --plot-1: #2563eb;
+  --plot-2: #c4620a;
+  --plot-3: #15803d;
+  --plot-4: #7c3aed;
+
+  /* 浮在内容上面的东西用半透明磨砂 */
+  --glass: rgba(255, 255, 255, 0.84);
+  --scrim: rgba(0, 0, 0, 0.32);
+
+  /* 继续学习卡片的画面底色（截图加载前） */
+  --frame: #2c312e;
+  --frame-ink: #f1efe6;
+
+  /* 课程封面：科目只用极浅的底色区分 */
+  --tint-1: #eceff5;
+  --tint-2: #ebf2ee;
+  --tint-3: #f5eeeb;
+  --tint-4: #f3f0e6;
+  --tint-5: #efecf5;
+  --tint-6: #f0f0f2;
+
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  --shadow-pop: 0 8px 28px rgba(0, 0, 0, 0.18), 0 0 0 1px var(--line);
+
+  --font:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei',
+    sans-serif;
+  --math: 'Cambria Math', 'STIX Two Math', 'Times New Roman', serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Cascadia Mono', monospace;
+
+  --r-ctl: 10px;
+  --r-card: 12px;
+  --r-pill: 999px;
+
+  --t-press: 80ms;
+  --t-fast: 150ms;
+  --t-page: 250ms;
+  --ease-spring: cubic-bezier(0.3, 1.25, 0.5, 1);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --top: env(safe-area-inset-top, 0px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+  --topbar-h: 52px;
+  --tabbar-h: 60px;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1c1e;
+    --side: #161618;
+    --ink: #f5f5f7;
+    --ink2: #a1a1a6;
+    --ink3: #7c7c80;
+    --line: rgba(255, 255, 255, 0.12);
+    --fill: #2c2c2e;
+    --thumb: #48484a;
+    --on-solid: #1d1d1f;
+    --red: #ff5a4e;
+    --amber: #ffb340;
+    --focus: #2997ff;
+
+    --todo: #3a3a3c;
+    --hatch1: #2a2a2c;
+    --hatch2: #232325;
+
+    --paper: #242426;
+    --stroke: #f5f5f7;
+    --dot: rgba(255, 255, 255, 0.14);
+
+    --plot-1: #6aa5ff;
+    --plot-2: #f5a54a;
+    --plot-3: #4fd27f;
+    --plot-4: #b896ff;
+
+    --glass: rgba(28, 28, 30, 0.8);
+    --scrim: rgba(0, 0, 0, 0.5);
+
+    --tint-1: #272a31;
+    --tint-2: #252b28;
+    --tint-3: #2f2826;
+    --tint-4: #2d2b24;
+    --tint-5: #2a2731;
+    --tint-6: #2a2a2c;
+
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    --shadow-pop: 0 8px 28px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--line);
+
+    color-scheme: dark;
+  }
+}
+
+@media (max-width: 599px) {
+  :root {
+    --topbar-h: 48px;
+  }
+}

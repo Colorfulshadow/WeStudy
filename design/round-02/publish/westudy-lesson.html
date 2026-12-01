@@ -1,0 +1,1004 @@
+<title>WeStudy 课时页</title>
+<style>
+/* 方向 A：讲义与红笔 + 时间条。纸白、墨、一支红笔；时间条用墨色深浅表示学过 / 当前 / 未学，斜纹是闲话。 */
+:root{
+  --bg:#ffffff; --side:#f5f5f7; --ink:#1d1d1f; --ink2:#6e6e73; --ink3:#8e8e93;
+  --line:rgba(0,0,0,.1); --fill:#ebebf0; --thumb:#ffffff; --on-solid:#ffffff;
+  --red:#d4372c; --focus:#0071e3;
+  --todo:#e3e3e8; --hatch1:#ececf0; --hatch2:#f7f7f9;
+  --paper:#ffffff; --stroke:#1d1d1f; --dot:rgba(0,0,0,.13);
+  --glass:rgba(255,255,255,.84); --frame:#2c312e; --frame-ink:#f1efe6;
+  --t-math:#eceff5; --t-en:#ebf2ee;
+  --shadow:0 1px 3px rgba(0,0,0,.12);
+  --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+  --math:"Cambria Math","STIX Two Math","Times New Roman",serif;
+  --top:env(safe-area-inset-top,0px); --bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1c1c1e; --side:#161618; --ink:#f5f5f7; --ink2:#a1a1a6; --ink3:#7c7c80;
+  --line:rgba(255,255,255,.12); --fill:#2c2c2e; --thumb:#48484a; --on-solid:#1d1d1f;
+  --red:#ff5a4e; --focus:#2997ff;
+  --todo:#3a3a3c; --hatch1:#2a2a2c; --hatch2:#232325;
+  --paper:#242426; --stroke:#f5f5f7; --dot:rgba(255,255,255,.14);
+  --glass:rgba(28,28,30,.8); --t-math:#272a31; --t-en:#252b28; --shadow:0 1px 3px rgba(0,0,0,.5);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1c1c1e; --side:#161618; --ink:#f5f5f7; --ink2:#a1a1a6; --ink3:#7c7c80;
+  --line:rgba(255,255,255,.12); --fill:#2c2c2e; --thumb:#48484a; --on-solid:#1d1d1f;
+  --red:#ff5a4e; --focus:#2997ff;
+  --todo:#3a3a3c; --hatch1:#2a2a2c; --hatch2:#232325;
+  --paper:#242426; --stroke:#f5f5f7; --dot:rgba(255,255,255,.14);
+  --glass:rgba(28,28,30,.8); --t-math:#272a31; --t-en:#252b28; --shadow:0 1px 3px rgba(0,0,0,.5);
+  color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg)}
+body{font-family:var(--font);color:var(--ink);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+p,h1,h3,li{text-wrap:pretty}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:8px}
+button:disabled{opacity:.35;cursor:default}
+a{color:inherit;text-decoration:none}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.m{font-family:var(--math);font-size:18px}
+.num{font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 16px;border-radius:999px;font-size:15px;font-weight:500;white-space:nowrap;transition:transform .08s}
+.btn:active{transform:scale(.97)}
+.btn.solid{background:var(--ink);color:var(--on-solid)}
+.btn.soft{background:var(--fill)}
+.btn.text{padding:0 10px;color:var(--ink2)}
+.mark{width:22px;height:22px;fill:none;stroke:var(--red);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--fill);color:var(--ink2);font-size:12px;font-weight:500;vertical-align:3px}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:var(--top);z-index:20;display:flex;align-items:center;gap:12px;height:52px;padding:0 16px;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.back{display:flex;align-items:center;gap:2px;min-height:44px;padding:0 6px;color:var(--ink2);font-size:15px;white-space:nowrap}
+.ltitle{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.views{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--fill);border-radius:999px;padding:2px;height:32px}
+.views button{position:relative;z-index:1;padding:0 16px;font-size:14px;font-weight:500;color:var(--ink2)}
+.views button[aria-pressed="true"]{color:var(--ink)}
+.views::before{content:"";position:absolute;top:2px;bottom:2px;left:2px;width:calc(50% - 2px);background:var(--thumb);border-radius:999px;box-shadow:var(--shadow)}
+.top-actions{display:flex;align-items:center}
+.icon-btn{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--ink2)}
+
+/* ---------- time band (from B) ---------- */
+.band{max-width:1180px;margin:0 auto;padding:18px 32px 6px}
+.band-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px;margin-bottom:22px;font-size:13px;color:var(--ink2)}
+.band-meta b{font-size:17px;font-weight:600;color:var(--ink);margin-left:6px;font-variant-numeric:tabular-nums}
+.band-meta .right{margin-left:auto}
+.strip{position:relative;height:26px;border-radius:7px;background:repeating-linear-gradient(135deg,var(--hatch1) 0 3px,var(--hatch2) 3px 6px)}
+.strip .s{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;border-radius:5px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink2);background:var(--todo);transition:transform .15s}
+.strip .s:hover{transform:translateY(-1px)}
+.strip .s.done{background:var(--ink);color:var(--bg)}
+.strip .s.cur{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.strip .s .mk{position:absolute;top:-17px;left:50%;width:15px;height:15px;transform:translateX(-50%);fill:none;stroke:var(--red);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ticks{position:relative;height:18px;margin-top:4px;font-size:11px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.ticks span{position:absolute;top:0;transform:translateX(-50%)}
+.ticks span:first-child{transform:none}.ticks span:last-child{transform:translateX(-100%)}
+.seg-pop{position:absolute;z-index:15;top:34px;min-width:220px;padding:10px 12px;border-radius:12px;background:var(--bg);box-shadow:0 8px 28px rgba(0,0,0,.18),0 0 0 1px var(--line);font-size:13px;color:var(--ink2)}
+.seg-pop b{display:block;font-size:15px;color:var(--ink);margin-bottom:2px}
+
+/* ---------- body layout ---------- */
+.lesson-wrap{display:grid;grid-template-columns:216px minmax(0,1fr);gap:56px;max-width:1180px;margin:0 auto;padding:22px 32px 120px}
+.rail{position:sticky;top:calc(var(--top) + 76px);align-self:start}
+.rail h4{font-size:13px;font-weight:500;color:var(--ink2);margin:0 0 8px 12px}
+.rail ol{list-style:none}
+.rail li{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px 0 12px;border-radius:10px;font-size:14px;color:var(--ink2)}
+.rail li .n{width:16px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink3)}
+.rail li .t{flex:1}
+.rail li .d{font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.rail li.done{color:var(--ink)}
+.rail li.on{background:var(--fill);color:var(--ink);font-weight:600}
+.rail li .mark{width:18px;height:18px}
+.main{min-width:0}
+.unit-picker{display:none}
+.kicker{font-size:13px;color:var(--ink2)}
+h1{font-size:32px;line-height:40px;font-weight:600;margin:4px 0 6px}
+.goal{font-size:17px;color:var(--ink2);text-wrap:balance}
+
+/* ---------- section tabs + pager ---------- */
+.tabs-wrap{position:sticky;top:calc(var(--top) + 52px);z-index:10;margin:18px 0 0;padding:10px 0;background:var(--bg)}
+.tabs{position:relative;display:grid;grid-template-columns:repeat(4,1fr);max-width:480px;height:38px;padding:3px;border-radius:999px;background:var(--fill)}
+.tabs button{position:relative;z-index:1;font-size:14px;font-weight:500;color:var(--ink2);white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--ink);font-weight:600}
+.tabs button sup{font-size:11px;font-weight:500;color:var(--ink3);margin-left:2px;vertical-align:4px}
+.tabs .thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / 4);border-radius:999px;background:var(--thumb);box-shadow:var(--shadow);transition:transform .32s cubic-bezier(.3,1.25,.5,1)}
+.pager{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;align-items:flex-start;transition:height .25s ease}
+.pager::-webkit-scrollbar{display:none}
+.pager.locked{overflow-x:hidden}
+.page{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;padding:16px 2px 8px}
+.block{display:grid;grid-template-columns:minmax(0,680px) 150px;column-gap:36px;margin-bottom:22px}
+.block h3{font-size:17px;line-height:28px;font-weight:600;margin-bottom:4px}
+.block .n{display:inline-block;min-width:26px;margin-right:6px;color:var(--ink3);font-weight:500;font-variant-numeric:tabular-nums}
+.block p,.block li{font-size:17px;line-height:30px}
+.block p+p{margin-top:6px}
+.formula{font-family:var(--math);font-size:21px;text-align:center;padding:10px 0;overflow-x:auto}
+.steps{list-style:none}
+.steps li{display:flex;gap:12px}
+.steps b{flex:none;width:44px;font-weight:600;color:var(--ink2);font-size:15px}
+.method p{display:flex;gap:12px}
+.method b{flex:none;width:88px;font-weight:600;color:var(--ink2);font-size:15px}
+.note{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding-top:2px}
+.src,.pg{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px;border-radius:999px;font-size:13px;color:var(--ink2);border:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+.src svg{width:9px;height:9px;fill:currentColor}
+.next-row{display:flex;justify-content:flex-end;max-width:680px;margin-top:8px}
+
+/* ---------- practice ---------- */
+.practice{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+.ref{display:none}
+.q{display:flex;align-items:flex-start;gap:12px}
+.q h3{flex:1;font-size:19px;line-height:30px;font-weight:600}
+.q .mark{width:40px;height:40px;stroke-width:2.6}
+.q .mark path{stroke-dasharray:60;stroke-dashoffset:60;animation:draw .32s ease-out .05s forwards}
+.q .mark path+path{animation-delay:.32s}
+@keyframes draw{to{stroke-dashoffset:0}}
+.verdict-word{color:var(--red);font-weight:600;font-size:15px;padding-top:6px}
+.modes{display:inline-grid;grid-auto-flow:column;gap:2px;padding:2px;border-radius:10px;background:var(--fill);margin:10px 0 12px}
+.modes button{min-height:32px;padding:0 14px;border-radius:8px;font-size:13px;font-weight:500;color:var(--ink2)}
+.modes button[aria-pressed="true"]{background:var(--thumb);color:var(--ink);box-shadow:var(--shadow)}
+.ref-toggle{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;margin-bottom:10px;border-radius:10px;background:var(--side);font-size:14px;color:var(--ink2);width:100%}
+.ref-toggle svg{margin-left:auto;transition:transform .2s}
+.ref-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+.ref-inline{border-radius:12px;background:var(--side);padding:12px 14px;margin-bottom:12px;font-size:15px;line-height:26px}
+.typed{width:100%;min-height:150px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:17px/30px var(--math);resize:vertical}
+.photo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:150px;border-radius:12px;border:1.5px dashed var(--line);color:var(--ink2)}
+.ans-actions{display:flex;align-items:center;gap:4px;margin-top:12px}
+.ans-actions .grow{flex:1}
+.feedback{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:15px;line-height:26px}
+.feedback p{display:flex;gap:12px}
+.feedback b{flex:none;width:48px;color:var(--ink2);font-weight:600}
+.added{margin-top:8px;font-size:13px;color:var(--red)}
+
+/* ---------- handwriting pad ---------- */
+.pad{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pad-tools{display:flex;align-items:center;gap:2px;margin-bottom:8px;flex-wrap:wrap}
+.pad-tools button{min-width:44px;min-height:40px;padding:0 10px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:13px;color:var(--ink2)}
+.pad-tools button[aria-pressed="true"]{background:var(--fill);color:var(--ink)}
+.pad-tools .sep{width:1px;height:20px;background:var(--line);margin:0 4px}
+.pad-tools .pages{margin-left:auto;display:flex;align-items:center;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.sheet{position:relative;width:100%;aspect-ratio:4/3;border-radius:12px;background-color:var(--paper);background-image:radial-gradient(var(--dot) 1px,transparent 1.2px);background-size:22px 22px;background-position:11px 11px;box-shadow:0 0 0 1px var(--line);overflow:hidden;touch-action:none;overscroll-behavior:contain}
+.sheet canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.sheet.erasing canvas{cursor:cell}
+.sheet .hint{position:absolute;left:0;right:0;top:44%;text-align:center;color:var(--ink3);font-size:15px;pointer-events:none}
+.sheet.readonly canvas{cursor:default}
+
+/* ---------- bottom bar (phone / tablet) ---------- */
+.bottombar{display:none}
+.toast{position:fixed;left:50%;bottom:calc(var(--bottom) + 84px);z-index:40;transform:translateX(-50%);padding:10px 16px;border-radius:999px;background:var(--ink);color:var(--on-solid);font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.2);white-space:nowrap;animation:toast .25s ease-out}
+@keyframes toast{from{opacity:0;transform:translate(-50%,8px)}}
+
+/* ---------- library ---------- */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.sidebar{background:var(--side);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh}
+.brand{font-size:17px;font-weight:700;padding:4px 12px 14px}
+.sb-h{font-size:12px;font-weight:600;color:var(--ink3);padding:12px 12px 4px}
+.sb{display:flex;align-items:center;gap:10px;min-height:34px;padding:0 12px;border-radius:8px;font-size:14px}
+.sb .c{margin-left:auto;color:var(--ink3);font-size:13px}
+.sb.on{background:var(--fill);font-weight:600}
+.sb .badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--red);color:#fff;font-size:12px;font-weight:600;display:grid;place-items:center}
+.sb-foot{margin-top:auto}
+.lib{padding:28px 40px 120px;max-width:1120px}
+.lib-head{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.lib-head h1{margin:0;flex:1}
+.search{display:flex;align-items:center;gap:8px;width:280px;min-height:36px;padding:0 12px;border-radius:999px;background:var(--fill);color:var(--ink3);font-size:14px}
+.sec{display:flex;align-items:baseline;gap:10px;margin:0 0 14px}
+.sec h2{font-size:20px;font-weight:600}
+.sec span{color:var(--ink3);font-size:13px}
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-bottom:40px}
+.cont .frame{aspect-ratio:16/9;max-width:100%;border-radius:12px;background:var(--frame);color:var(--frame-ink);display:grid;place-items:center;font-family:var(--math);font-size:19px}
+.cont .frame.b{background:#27303a}.cont .frame.c{background:#3a332b}
+.mini{position:relative;height:6px;margin-top:10px;border-radius:3px;background:repeating-linear-gradient(135deg,var(--hatch1) 0 2px,var(--hatch2) 2px 4px)}
+.mini i{position:absolute;top:0;bottom:0;border-radius:2px;background:var(--todo)}
+.mini i.d{background:var(--ink)}.mini i.c{background:var(--ink2)}
+.cont .cn{margin-top:8px;font-size:13px;color:var(--ink2)}
+.cont .ln{font-size:15px;font-weight:600;line-height:22px;margin-top:2px}
+.cont .pr{margin-top:4px;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.covers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-bottom:36px}
+.cover{aspect-ratio:1/1;max-width:100%;border-radius:12px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;background:var(--t-math)}
+.cover.en{background:var(--t-en)}
+.cover .ct{font-size:22px;line-height:28px;font-weight:600}
+.cover .cs{font-size:13px;color:var(--ink2)}
+.cover-meta{margin-top:8px;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.chips,.tabbar,.up-icon,.search.wide{display:none}
+
+/* ---------- ≥1024 practice split ---------- */
+@media (min-width:1024px){
+  .is-practice .practice{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}
+  .is-practice .ref{display:block;padding:14px 16px;border-radius:12px;background:var(--side)}
+  .ref-tabs{display:flex;gap:2px;margin-bottom:10px}
+  .ref-tabs button{min-height:32px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:500;color:var(--ink2)}
+  .ref-tabs button[aria-pressed="true"]{background:var(--bg);color:var(--ink);box-shadow:var(--shadow)}
+  .ref p,.ref li{font-size:15px;line-height:26px}
+  .ref h4{font-size:15px;font-weight:600;margin:6px 0 2px}
+  .ref-toggle,.ref-inline{display:none!important}
+}
+@media (min-width:1024px) and (max-width:1279px){
+  .is-practice .lesson-wrap{grid-template-columns:minmax(0,1fr)}
+  .is-practice .rail{display:none}
+}
+@media (max-width:1179px){
+  .block{grid-template-columns:minmax(0,680px)}
+  .note{flex-direction:row;flex-wrap:wrap;margin-top:6px}
+}
+/* ---------- tablet portrait + phone ---------- */
+@media (max-width:1023px){
+  .lesson-wrap{grid-template-columns:minmax(0,1fr);max-width:744px;padding:12px 24px 140px}
+  .band{max-width:744px;padding:14px 24px 4px}
+  .rail{display:none}
+  .unit-picker{display:flex;align-items:center;gap:6px;min-height:40px;font-size:14px;color:var(--ink2)}
+  .unit-picker b{color:var(--ink);font-weight:600}
+  .kicker{display:none}
+  .next-row{display:none}
+  #ansactions #submit{display:none}
+  #feedback .btn.solid{display:none}
+  .bottombar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + var(--bottom));background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--line)}
+  .bottombar .btn{min-height:44px}
+  .app{grid-template-columns:minmax(0,1fr)}
+  .sidebar{display:none}
+  .lib{padding:12px 20px 110px}
+  .chips{display:flex;gap:8px;overflow-x:auto;margin:0 -20px 22px;padding:0 20px;scrollbar-width:none}
+  .chip{flex:none;min-height:34px;padding:0 14px;border-radius:999px;background:var(--fill);display:grid;place-items:center;font-size:14px;font-weight:500}
+  .chip.on{background:var(--ink);color:var(--on-solid)}
+  .tabbar{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;padding:6px 0 calc(6px + var(--bottom));background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--line)}
+  .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;font-size:11px;color:var(--ink3);position:relative}
+  .tab svg.i{width:24px;height:24px}
+  .tab.on{color:var(--ink)}
+  .tab .badge{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center}
+  .shelf{display:flex;overflow-x:auto;gap:14px;margin:0 -20px 32px;padding:0 20px;scrollbar-width:none}
+  .shelf .cont{flex:none;width:260px}
+  .covers{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+}
+@media (max-width:599px){
+  .topbar{gap:4px;height:48px;padding:0 8px}
+  .back{padding:0 8px}
+  .ltitle{display:none}
+  .views{margin-left:auto}
+  .views button{padding:0 14px}
+  .band{padding:10px 16px 2px}
+  .band-meta{gap:2px 14px;margin-bottom:8px}
+  .band-meta b{font-size:15px}
+  .band-meta .right{display:none}
+  .strip{height:18px;border-radius:5px}
+  .strip .s{font-size:0;border-radius:4px}
+  .strip .s .mk{display:none}
+  .ticks{display:none}
+  .lesson-wrap{padding:6px 16px 140px}
+  h1{font-size:28px;line-height:36px}
+  .goal{font-size:16px}
+  .tabs-wrap{top:calc(var(--top) + 48px);margin-top:12px;padding:8px 0}
+  .tabs{max-width:none}
+  .tabs button{font-size:13px}
+  .tabs button sup{display:none}
+  .block p,.block li{font-size:16px;line-height:28px}
+  .steps b,.method b{width:auto;min-width:40px}
+  .method p{flex-direction:column;gap:0}
+  .lib-head{margin:8px 0 14px}
+  .lib-head .search,.lib-head .btn{display:none}
+  .up-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;background:var(--fill)}
+  .search.wide{display:flex;width:100%;min-height:40px;margin-bottom:14px}
+  .covers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cover .ct{font-size:20px;line-height:26px}
+}
+@media (prefers-reduced-motion:reduce){
+  .pager{scroll-behavior:auto;transition:none}
+  .tabs .thumb,.q .mark path{transition:none;animation:none;stroke-dashoffset:0}
+  .toast{animation:none}
+}
+</style>
+<div id="app">
+
+<!-- ===================== 课时页 ===================== -->
+<div id="lesson">
+  <header class="topbar">
+    <a class="back" href="#library" data-go="library"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>高等数学</a>
+    <div class="ltitle">第12讲：定积分的换元法与分部积分法</div>
+    <div class="views" role="group" aria-label="视图"><button aria-pressed="true">学习</button><button aria-pressed="false">视频</button></div>
+    <div class="top-actions">
+      <button class="icon-btn" aria-label="资料"><svg class="i" viewBox="0 0 24 24"><path d="M5 4.5h10.5L19 8v11.5H5z"/><path d="M15 4.5V8h4M8.5 12h7M8.5 15.5h5"/></svg></button>
+      <button class="icon-btn" aria-label="更多"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
+    </div>
+  </header>
+
+  <!-- 时间条：整节课 3:42:10，单元按视频时长分段，斜纹是闲话 -->
+  <div class="band">
+    <div class="band-meta">
+      <span>原视频<b>3:42:10</b></span>
+      <span>预计学完<b>1:20</b></span>
+      <span class="right">已学<b>2/8</b> 单元，用了 34 分钟</span>
+    </div>
+    <div class="strip" id="strip" aria-label="8 个单元在视频中的位置">
+      <button class="s done" style="left:1.95%;width:12.04%" data-u="1" data-t="换元的前提" data-r="0:04:20–0:31:05" data-d="26 分钟" aria-label="第 1 单元 换元的前提，已学">1<svg class="mk" viewBox="0 0 24 24"><path d="M4 13.5c2 1.6 3.6 3.4 5 5.5 3.2-5.6 6.9-10 11.5-14"/></svg></button>
+      <button class="s done" style="left:15.15%;width:12.87%" data-u="2" data-t="三角代换" data-r="0:33:40–1:02:15" data-d="28 分钟" aria-label="第 2 单元 三角代换，已学">2<svg class="mk" viewBox="0 0 24 24"><path d="M4 13.5c2 1.6 3.6 3.4 5 5.5 3.2-5.6 6.9-10 11.5-14"/><path d="M11.5 8.5l5.5 5"/></svg></button>
+      <button class="s cur" style="left:32.33%;width:18.19%" data-u="3" data-t="分部积分法" data-r="1:11:50–1:52:15" data-d="40 分钟" aria-label="第 3 单元 分部积分法，正在学" aria-current="true">3</button>
+      <button class="s" style="left:51.99%;width:11.78%" data-u="4" data-t="区间再现" data-r="1:55:30–2:21:40" data-d="26 分钟">4</button>
+      <button class="s" style="left:64.89%;width:10.69%" data-u="5" data-t="奇偶性与周期性" data-r="2:24:10–2:47:55" data-d="24 分钟">5</button>
+      <button class="s" style="left:76.62%;width:6.86%" data-u="6" data-t="华里士公式" data-r="2:50:20–3:05:35" data-d="15 分钟">6</button>
+      <button class="s" style="left:84.62%;width:8.44%" data-u="7" data-t="定积分的几何应用" data-r="3:08:00–3:26:45" data-d="19 分钟">7</button>
+      <button class="s" style="left:93.70%;width:5.10%" data-u="8" data-t="反常积分初步" data-r="3:28:10–3:39:30" data-d="11 分钟">8</button>
+      <div class="seg-pop" id="segpop" role="status" hidden></div>
+    </div>
+    <div class="ticks"><span style="left:0">0:00</span><span style="left:27%">1:00</span><span style="left:54%">2:00</span><span style="left:81%">3:00</span><span style="left:100%">3:42</span></div>
+  </div>
+
+  <div class="lesson-wrap">
+    <nav class="rail" aria-label="单元">
+      <h4>8 个单元</h4>
+      <ol>
+        <li class="done"><span class="n">1</span><span class="t">换元的前提</span><svg class="mark" viewBox="0 0 24 24"><path d="M4 13.5c2 1.6 3.6 3.4 5 5.5 3.2-5.6 6.9-10 11.5-14"/></svg></li>
+        <li class="done"><span class="n">2</span><span class="t">三角代换</span><svg class="mark" viewBox="0 0 24 24"><path d="M4 13.5c2 1.6 3.6 3.4 5 5.5 3.2-5.6 6.9-10 11.5-14"/><path d="M11.5 8.5l5.5 5"/></svg></li>
+        <li class="on"><span class="n">3</span><span class="t">分部积分法</span><span class="d">40:25</span></li>
+        <li><span class="n">4</span><span class="t">区间再现</span><span class="d">26:10</span></li>
+        <li><span class="n">5</span><span class="t">奇偶性与周期性</span><span class="d">23:45</span></li>
+        <li><span class="n">6</span><span class="t">华里士公式</span><span class="d">15:15</span></li>
+        <li><span class="n">7</span><span class="t">定积分的几何应用</span><span class="d">18:45</span></li>
+        <li><span class="n">8</span><span class="t">反常积分初步</span><span class="d">11:20</span></li>
+      </ol>
+    </nav>
+
+    <main class="main">
+      <div class="unit-picker">第 3/8 单元 · <b>分部积分法</b><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M6 9l6 6 6-6"/></svg></div>
+      <p class="kicker">第 3 单元 · 视频 1:11:50–1:52:15</p>
+      <h1>分部积分法</h1>
+      <p class="goal">被积函数是两类函数的乘积时，怎么拆成好积的部分</p>
+
+      <div class="tabs-wrap">
+        <div class="tabs" role="tablist" aria-label="单元内容">
+          <span class="thumb" id="thumb"></span>
+          <button role="tab" id="t-knowledge" aria-controls="p-knowledge" aria-selected="true" data-tab="0" title="1">知识点<sup>2</sup></button>
+          <button role="tab" id="t-examples" aria-controls="p-examples" aria-selected="false" data-tab="1" title="2">例题<sup>2</sup></button>
+          <button role="tab" id="t-method" aria-controls="p-method" aria-selected="false" data-tab="2" title="3">方法</button>
+          <button role="tab" id="t-practice" aria-controls="p-practice" aria-selected="false" data-tab="3" title="4">做一题</button>
+        </div>
+      </div>
+
+      <div class="pager" id="pager">
+        <!-- 知识点 -->
+        <section class="page" id="p-knowledge" role="tabpanel" aria-labelledby="t-knowledge">
+          <div class="block">
+            <div>
+              <h3><span class="n">1</span>分部积分公式</h3>
+              <p>把乘积里的一部分看成 <span class="m">u</span>，另一部分连同 <span class="m">dx</span> 看成 <span class="m">dv</span>。求导让 <span class="m">u</span> 变简单、积分让 <span class="m">dv</span> 不变复杂，原积分就换成一个更好算的积分。</p>
+              <p class="formula" data-noswipe>∫ u dv = uv − ∫ v du</p>
+              <p>定积分同样成立，<span class="m">uv</span> 代入上下限即可。</p>
+            </div>
+            <aside class="note"><a class="src" href="#video"><svg viewBox="0 0 10 10"><path d="M1 0l9 5-9 5z"/></svg>1:12:04</a><a class="pg" href="#materials">教材 P.126</a></aside>
+          </div>
+          <div class="block">
+            <div>
+              <h3><span class="n">2</span>选 u 的顺序：反对幂指三<span class="tag">标准知识</span></h3>
+              <p>反三角、对数、幂、指数、三角函数，越靠前越优先作 <span class="m">u</span>。<span class="m">x·eˣ</span> 取 <span class="m">u = x</span>；<span class="m">x·ln x</span> 取 <span class="m">u = ln x</span>。</p>
+            </div>
+            <aside class="note"><a class="src" href="#video"><svg viewBox="0 0 10 10"><path d="M1 0l9 5-9 5z"/></svg>1:15:40</a></aside>
+          </div>
+          <div class="next-row"><button class="btn soft" data-tab="1">例题 ›</button></div>
+        </section>
+
+        <!-- 例题 -->
+        <section class="page" id="p-examples" role="tabpanel" aria-labelledby="t-examples">
+          <div class="block">
+            <div>
+              <h3><span class="n">例 1</span>计算 <span class="m">∫₀¹ x·eˣ dx</span></h3>
+              <ol class="steps">
+                <li><b>识别</b><span>幂函数 <span class="m">x</span> 乘指数函数 <span class="m">eˣ</span>，两类函数相乘。</span></li>
+                <li><b>选 u</b><span>幂在指前，取 <span class="m">u = x</span>，<span class="m">dv = eˣ dx</span>。</span></li>
+                <li><b>计算</b><span>原式 = <span class="m">[x·eˣ]₀¹ − ∫₀¹ eˣ dx = e − (e − 1) = 1</span>。</span></li>
+              </ol>
+            </div>
+            <aside class="note"><a class="src" href="#video"><svg viewBox="0 0 10 10"><path d="M1 0l9 5-9 5z"/></svg>1:18:22</a></aside>
+          </div>
+          <div class="block">
+            <div>
+              <h3><span class="n">例 2</span>计算 <span class="m">∫ eˣ sin x dx</span><span class="tag">AI 补充</span></h3>
+              <p>分部积分两次后原积分再次出现，移项解出：原式 = <span class="m">½ eˣ(sin x − cos x) + C</span>。</p>
+            </div>
+            <aside class="note"></aside>
+          </div>
+          <div class="next-row"><button class="btn soft" data-tab="2">方法 ›</button></div>
+        </section>
+
+        <!-- 方法 -->
+        <section class="page" id="p-method" role="tabpanel" aria-labelledby="t-method">
+          <div class="block">
+            <div class="method">
+              <p><b>什么时候用</b><span>两类不同的函数相乘，单靠换元消不掉。</span></p>
+              <p><b>怎么选 u</b><span>反、对、幂、指、三，越靠前越优先。</span></p>
+              <p><b>常见错误</b><span>选反了 <span class="m">u</span>，<span class="m">∫ v du</span> 比原式更难；不定积分漏写 <span class="m">+C</span>。</span></p>
+            </div>
+            <aside class="note"><a class="pg" href="#materials">教材 P.126–128</a></aside>
+          </div>
+          <div class="next-row"><button class="btn solid" data-tab="3">做一题 ›</button></div>
+        </section>
+
+        <!-- 做一题 -->
+        <section class="page" id="p-practice" role="tabpanel" aria-labelledby="t-practice">
+          <div class="practice">
+            <aside class="ref" aria-label="参考">
+              <div class="ref-tabs"><button aria-pressed="false" data-ref="k">知识点</button><button aria-pressed="true" data-ref="e">例题</button><button aria-pressed="false" data-ref="m">方法</button></div>
+              <div data-refpane="k" hidden>
+                <h4>分部积分公式</h4><p class="m">∫ u dv = uv − ∫ v du</p>
+                <h4>选 u 的顺序</h4><p>反、对、幂、指、三，越靠前越优先作 u。</p>
+              </div>
+              <div data-refpane="e">
+                <h4>例 1　计算 <span class="m">∫₀¹ x·eˣ dx</span></h4>
+                <p>取 <span class="m">u = x</span>，<span class="m">dv = eˣ dx</span>；原式 = <span class="m">[x·eˣ]₀¹ − ∫₀¹ eˣ dx = 1</span>。</p>
+                <h4>例 2　计算 <span class="m">∫ eˣ sin x dx</span></h4>
+                <p>两次分部积分，移项解出 <span class="m">½ eˣ(sin x − cos x) + C</span>。</p>
+              </div>
+              <div data-refpane="m" hidden>
+                <p><b>什么时候用</b>　两类不同的函数相乘。</p>
+                <p><b>怎么选 u</b>　反、对、幂、指、三。</p>
+                <p><b>常见错误</b>　选反了 u；漏写 +C。</p>
+              </div>
+            </aside>
+
+            <div class="answer-col">
+              <div class="q">
+                <h3>计算 <span class="m">∫ x ln x dx</span></h3>
+                <span class="verdict-word" id="vword" hidden>半对</span>
+                <span id="vmark" hidden><svg class="mark" viewBox="0 0 24 24"><path d="M4 13.5c2 1.6 3.6 3.4 5 5.5 3.2-5.6 6.9-10 11.5-14"/><path d="M11.5 8.5l5.5 5"/></svg></span>
+              </div>
+              <p id="hint1" hidden style="font-size:15px;color:var(--ink2);margin-top:4px">提示 1：被积函数是幂函数乘对数函数，按“反对幂指三”，对数优先作 u。</p>
+              <p id="hint2" hidden style="font-size:15px;color:var(--ink2)">提示 2：取 u = ln x，dv = x dx，先求出 du 和 v。</p>
+              <div class="feedback" id="feedback" hidden>
+                <p><b>评价</b><span><span class="m">u</span> 选对了，积分也算对了，最后漏了常数 <span class="m">C</span>。</span></p>
+                <p><b>下一步</b><span>不定积分的结果检查是否带 <span class="m">+C</span>。</span></p>
+                <p class="added">已加入错题本 · 分部积分法</p>
+                <div class="ans-actions"><button class="btn text" id="again">再做一次</button><span class="grow"></span><button class="btn solid">下一单元：区间再现 ›</button></div>
+              </div>
+
+              <button class="ref-toggle" id="reftoggle" aria-expanded="false" aria-controls="refinline">看例题和方法<svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M6 9l6 6 6-6"/></svg></button>
+              <div class="ref-inline" id="refinline" hidden>
+                <p><b>例 1</b>　<span class="m">∫₀¹ x·eˣ dx</span>：取 <span class="m">u = x</span>，<span class="m">dv = eˣ dx</span>，结果为 1。</p>
+                <p><b>方法</b>　反、对、幂、指、三，越靠前越优先作 u；不定积分别漏 +C。</p>
+              </div>
+
+              <div class="modes" role="group" aria-label="作答方式">
+                <button data-mode="hand" aria-pressed="true">手写</button><button data-mode="type" aria-pressed="false">打字</button><button data-mode="photo" aria-pressed="false">拍照</button>
+              </div>
+
+              <div class="pad" id="pad" data-modepane="hand">
+                <div class="pad-tools" role="toolbar" aria-label="手写工具">
+                  <button id="tool-pen" aria-pressed="true" aria-label="笔"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>笔</button>
+                  <button id="tool-eraser" aria-pressed="false" aria-label="橡皮"><svg class="i" viewBox="0 0 24 24"><path d="M8 19h11M5.5 15.5l8-8 5 5-6.5 6.5H9z"/></svg>橡皮</button>
+                  <span class="sep"></span>
+                  <button id="undo" aria-label="撤销" disabled><svg class="i" viewBox="0 0 24 24"><path d="M9 7L5 11l4 4"/><path d="M5 11h9a5 5 0 010 10h-3"/></svg></button>
+                  <button id="redo" aria-label="重做" disabled><svg class="i" viewBox="0 0 24 24"><path d="M15 7l4 4-4 4"/><path d="M19 11h-9a5 5 0 000 10h3"/></svg></button>
+                  <button id="clear" aria-label="清空这一页" disabled>清空</button>
+                  <span class="pages"><button id="pprev" aria-label="上一页" disabled>‹</button><span id="pinfo">1 / 1</span><button id="pnext" aria-label="下一页" disabled>›</button><button id="padd" aria-label="加一页">＋ 新页</button></span>
+                </div>
+                <div class="sheet" id="sheet"><canvas id="ink"></canvas><div class="hint" id="inkhint">在这里写解答</div></div>
+              </div>
+              <textarea class="typed" id="typed" data-modepane="type" hidden placeholder="写下解答，公式可以用 $...$"></textarea>
+              <label class="photo" data-modepane="photo" hidden>
+                <svg class="i" viewBox="0 0 24 24" style="width:28px;height:28px"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                <span>拍照或选一张照片</span>
+                <input type="file" accept="image/*" capture="environment" hidden>
+              </label>
+
+              <div class="ans-actions" id="ansactions">
+                <button class="btn text" id="hintbtn">提示</button>
+                <span class="grow"></span>
+                <button class="btn solid" id="submit">提交</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="bottombar">
+    <button class="btn text" id="bprev">‹ 上一单元</button>
+    <button class="btn soft" id="bnext">例题 ›</button>
+  </div>
+</div>
+
+<!-- ===================== 课程库 ===================== -->
+<div id="library" hidden>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">WeStudy</div>
+      <div class="sb-h">课程</div>
+      <a class="sb on" href="#library">全部</a>
+      <a class="sb" href="#library">数学<span class="c">4</span></a>
+      <a class="sb" href="#library">英语<span class="c">2</span></a>
+      <a class="sb" href="#library">政治<span class="c">1</span></a>
+      <a class="sb" href="#library">计算机<span class="c">2</span></a>
+      <div class="sb-h"></div>
+      <a class="sb" href="#library">错题本<span class="badge">5</span></a>
+      <div class="sb-foot"><a class="sb" href="#library">设置</a><a class="sb" href="#library">林知远</a></div>
+    </aside>
+    <main class="lib">
+      <div class="lib-head">
+        <h1>课程</h1>
+        <div class="search"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>搜索课程、课时、单元、资料</div>
+        <button class="btn solid">上传视频</button>
+        <button class="up-icon" aria-label="上传视频"><svg class="i" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></button>
+      </div>
+      <div class="search wide"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>搜索课程、课时、单元、资料</div>
+      <div class="chips"><span class="chip on">全部</span><span class="chip">数学</span><span class="chip">英语</span><span class="chip">政治</span><span class="chip">计算机</span></div>
+
+      <div class="sec"><h2>继续学习</h2></div>
+      <div class="shelf">
+        <a class="cont" href="#knowledge" data-go="lesson">
+          <div class="frame">∫ u dv = uv − ∫ v du</div>
+          <div class="mini"><i class="d" style="left:2%;width:12%"></i><i class="d" style="left:15%;width:13%"></i><i class="c" style="left:32%;width:18%"></i><i style="left:52%;width:12%"></i><i style="left:65%;width:11%"></i><i style="left:77%;width:7%"></i><i style="left:85%;width:8%"></i><i style="left:94%;width:5%"></i></div>
+          <p class="cn">高等数学·基础</p>
+          <p class="ln">第12讲：定积分的换元法与分部积分法</p>
+          <p class="pr">第 3/8 单元 · 预计还要 46 分钟</p>
+        </a>
+        <a class="cont" href="#library">
+          <div class="frame b">r(A) = r(Aᵀ)</div>
+          <div class="mini"><i class="d" style="left:3%;width:20%"></i><i class="c" style="left:25%;width:22%"></i><i style="left:49%;width:15%"></i><i style="left:66%;width:14%"></i><i style="left:82%;width:15%"></i></div>
+          <p class="cn">线性代数·强化</p>
+          <p class="ln">第5讲：矩阵的秩与初等变换</p>
+          <p class="pr">第 2/6 单元 · 预计还要 38 分钟</p>
+        </a>
+        <a class="cont" href="#library">
+          <div class="frame c">主干 · 从句 · 插入语</div>
+          <div class="mini"><i style="left:4%;width:28%"></i><i style="left:35%;width:30%"></i><i style="left:68%;width:28%"></i></div>
+          <p class="cn">考研英语·阅读</p>
+          <p class="ln">第8讲：长难句的主干识别</p>
+          <p class="pr">下一课时 · 预计 40 分钟</p>
+        </a>
+      </div>
+
+      <div class="sec"><h2>数学</h2><span>4 门课程</span></div>
+      <div class="covers">
+        <div><div class="cover"><span class="ct">高等数学<br>基础</span><span class="cs">数学</span></div><p class="cover-meta">40 课时 · 已学 11</p></div>
+        <div><div class="cover"><span class="ct">线性代数<br>强化</span><span class="cs">数学</span></div><p class="cover-meta">18 课时 · 已学 4</p></div>
+        <div><div class="cover"><span class="ct">概率论<br>基础</span><span class="cs">数学</span></div><p class="cover-meta">22 课时 · 未开始</p></div>
+        <div><div class="cover"><span class="ct">数学真题<br>精讲</span><span class="cs">数学</span></div><p class="cover-meta">3 个课时整理中</p></div>
+      </div>
+      <div class="sec"><h2>英语</h2><span>2 门课程</span></div>
+      <div class="covers">
+        <div><div class="cover en"><span class="ct">考研英语<br>阅读</span><span class="cs">英语</span></div><p class="cover-meta">24 课时 · 已学 7</p></div>
+        <div><div class="cover en"><span class="ct">考研英语<br>写作</span><span class="cs">英语</span></div><p class="cover-meta">12 课时 · 未开始</p></div>
+      </div>
+    </main>
+  </div>
+  <nav class="tabbar">
+    <a class="tab on" href="#library"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg>课程</a>
+    <a class="tab" href="#library"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 12l2.2 2.2L15.5 9"/></svg>错题本<span class="badge">5</span></a>
+    <a class="tab" href="#library"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>设置</a>
+  </nav>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- toast ---------- */
+  var toastEl = $("#toast"), toastTimer = 0;
+  function toast(text) {
+    toastEl.textContent = text;
+    toastEl.hidden = false;
+    toastEl.style.animation = "none"; void toastEl.offsetWidth; toastEl.style.animation = "";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.hidden = true; }, 2400);
+  }
+
+  /* ---------- views: lesson / library ---------- */
+  var lessonView = $("#lesson"), libraryView = $("#library");
+  function showView(name) {
+    var lib = name === "library";
+    libraryView.hidden = !lib;
+    lessonView.hidden = lib;
+    window.scrollTo(0, 0);
+    if (!lib) { requestAnimationFrame(function () { snap(); pad.resize(); }); }
+  }
+  document.addEventListener("click", function (e) {
+    var go = e.target.closest("[data-go]");
+    if (go) { e.preventDefault(); showView(go.getAttribute("data-go")); return; }
+    var a = e.target.closest('a[href="#video"],a[href="#materials"],a[href="#library"]');
+    if (a) e.preventDefault();
+  });
+
+  /* ---------- section tabs + pager ---------- */
+  var pager = $("#pager"), pages = $$(".page", pager), tabs = $$('[role="tab"]'), thumb = $("#thumb");
+  var tabsWrap = $(".tabs-wrap"), lessonRoot = $("#lesson");
+  var cur = 0, graded = false;
+  var nextLabels = ["例题 ›", "方法 ›", "做一题 ›", "提交"];
+  var prevLabels = ["‹ 上一单元", "‹ 知识点", "‹ 例题", "‹ 方法"];
+  var bprev = $("#bprev"), bnext = $("#bnext");
+
+  function setActive(i) {
+    cur = i;
+    tabs.forEach(function (t, k) { t.setAttribute("aria-selected", String(k === i)); t.tabIndex = k === i ? 0 : -1; });
+    thumb.style.transform = "translateX(" + (i * 100) + "%)";
+    pages.forEach(function (p, k) { p.setAttribute("aria-hidden", String(k !== i)); p.inert = k !== i; });
+    var practice = i === 3;
+    pager.classList.toggle("locked", practice);
+    if (lessonRoot.classList.contains("is-practice") !== practice) {
+      lessonRoot.classList.toggle("is-practice", practice);
+      requestAnimationFrame(function () { snap(); pad.resize(); });
+    }
+    bprev.textContent = prevLabels[i];
+    var nextText = i === 3 ? (graded ? "下一单元 ›" : "提交") : nextLabels[i];
+    bnext.textContent = nextText;
+    bnext.className = "btn " + (i >= 2 ? "solid" : "soft");
+    fitHeight();
+  }
+  function fitHeight() {
+    var p = pages[cur];
+    if (p) pager.style.height = p.offsetHeight + "px";
+  }
+  function snap() { pager.scrollLeft = cur * pager.clientWidth; fitHeight(); }
+  function bump(dir) {
+    if (reduceMotion || !thumb.animate) return;
+    var base = "translateX(" + (cur * 100) + "%)";
+    thumb.animate([{ transform: base }, { transform: base + " translateX(" + (dir * 8) + "px)" }, { transform: base }], { duration: 220, easing: "ease-out" });
+  }
+  function goTab(i, instant) {
+    if (i < 0 || i > 3) { bump(i < 0 ? -1 : 1); return; }
+    var wasPractice = cur === 3;
+    if (wasPractice) pager.classList.remove("locked");
+    setActive(i);
+    pager.scrollTo({ left: i * pager.clientWidth, behavior: instant || reduceMotion ? "auto" : "smooth" });
+    var stickyTop = parseFloat(getComputedStyle(tabsWrap).top) || 0;
+    var y = tabsWrap.getBoundingClientRect().top + window.scrollY - stickyTop;
+    if (window.scrollY > y + 1) window.scrollTo({ top: y, behavior: instant || reduceMotion ? "auto" : "smooth" });
+  }
+  tabs.forEach(function (t) { t.addEventListener("click", function () { goTab(+t.dataset.tab); }); });
+  $$(".next-row [data-tab]").forEach(function (b) { b.addEventListener("click", function () { goTab(+b.dataset.tab); }); });
+
+  // the user swiped: work out which page the scroller settled on
+  var settleTimer = 0;
+  function settle() {
+    var i = Math.round(pager.scrollLeft / Math.max(1, pager.clientWidth));
+    if (i !== cur) setActive(Math.max(0, Math.min(3, i)));
+  }
+  if ("onscrollend" in window) pager.addEventListener("scrollend", settle);
+  else pager.addEventListener("scroll", function () { clearTimeout(settleTimer); settleTimer = setTimeout(settle, 120); }, { passive: true });
+
+  // keep page height in step with its content (reference panel opening, hints, feedback)
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(function () { fitHeight(); });
+    pages.forEach(function (p) { ro.observe(p); });
+  }
+  window.addEventListener("resize", function () { snap(); });
+
+  document.addEventListener("keydown", function (e) {
+    if (lessonView.hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+    var t = e.target;
+    if (t && (t.closest("input,textarea,select,[contenteditable]") || t.id === "ink")) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); goTab(cur + 1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); goTab(cur - 1); }
+    else if (e.key >= "1" && e.key <= "4") { goTab(+e.key - 1); }
+  });
+
+  bprev.addEventListener("click", function () { if (cur > 0) goTab(cur - 1); });
+  bnext.addEventListener("click", function () {
+    if (cur < 3) goTab(cur + 1);
+    else if (!graded) submit();
+  });
+
+  /* ---------- time strip popover ---------- */
+  var strip = $("#strip"), pop = $("#segpop"), popFor = null;
+  function showPop(seg) {
+    popFor = seg;
+    pop.innerHTML = "<b>第 " + seg.dataset.u + " 单元　" + seg.dataset.t + "</b>视频 " + seg.dataset.r + " · " + seg.dataset.d;
+    pop.hidden = false;
+    var sw = strip.clientWidth, pw = pop.offsetWidth;
+    var center = seg.offsetLeft + seg.offsetWidth / 2;
+    pop.style.left = Math.max(0, Math.min(sw - pw, center - pw / 2)) + "px";
+  }
+  function hidePop() { pop.hidden = true; popFor = null; }
+  $$(".s", strip).forEach(function (seg) {
+    seg.addEventListener("click", function (e) { e.stopPropagation(); if (e.pointerType !== "mouse" && popFor === seg) hidePop(); else showPop(seg); });
+    seg.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") showPop(seg); });
+    seg.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") hidePop(); });
+  });
+  document.addEventListener("click", function (e) { if (!e.target.closest("#strip")) hidePop(); });
+
+  /* ---------- practice: modes, reference, hints ---------- */
+  var MODE_KEY = "westudy.answerMode";
+  function setMode(m) {
+    $$("[data-mode]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.mode === m)); });
+    $$("[data-modepane]").forEach(function (p) { p.hidden = p.dataset.modepane !== m; });
+    try { localStorage.setItem(MODE_KEY, m); } catch (err) {}
+    if (m === "hand") requestAnimationFrame(function () { pad.resize(); });
+    fitHeight();
+  }
+  $$("[data-mode]").forEach(function (b) { b.addEventListener("click", function () { setMode(b.dataset.mode); }); });
+  function defaultMode() {
+    try { var saved = localStorage.getItem(MODE_KEY); if (saved) return saved; } catch (err) {}
+    var coarse = window.matchMedia("(pointer: coarse)").matches;
+    var tabletSized = Math.min(screen.width, screen.height) >= 600;
+    return coarse && tabletSized ? "hand" : "type";
+  }
+
+  $$("[data-ref]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      $$("[data-ref]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      $$("[data-refpane]").forEach(function (p) { p.hidden = p.dataset.refpane !== b.dataset.ref; });
+    });
+  });
+  var refToggle = $("#reftoggle"), refInline = $("#refinline");
+  refToggle.addEventListener("click", function () {
+    var open = refToggle.getAttribute("aria-expanded") !== "true";
+    refToggle.setAttribute("aria-expanded", String(open));
+    refInline.hidden = !open;
+    requestAnimationFrame(function () { pad.resize(); fitHeight(); });
+  });
+
+  var hintsShown = 0;
+  $("#hintbtn").addEventListener("click", function () {
+    hintsShown = Math.min(2, hintsShown + 1);
+    $("#hint1").hidden = hintsShown < 1;
+    $("#hint2").hidden = hintsShown < 2;
+    if (hintsShown === 2) $("#hintbtn").disabled = true;
+    requestAnimationFrame(function () { pad.resize(); });
+  });
+
+  /* ---------- submit / grade ---------- */
+  function currentMode() { var b = $('[data-mode][aria-pressed="true"]'); return b ? b.dataset.mode : "type"; }
+  function hasAnswer() {
+    var m = currentMode();
+    if (m === "hand") return !pad.isEmpty();
+    if (m === "type") return $("#typed").value.trim().length > 0;
+    var f = $('[data-modepane="photo"] input'); return !!(f && f.files && f.files.length);
+  }
+  function submit() {
+    if (!hasAnswer()) { toast("还没有写解答"); return; }
+    graded = true;
+    pad.setReadonly(true);
+    $("#vmark").hidden = false; $("#vword").hidden = false;
+    $("#ansactions").hidden = true; $("#feedback").hidden = false;
+    $(".modes").hidden = true;
+    var seg3 = $('.s[data-u="3"]', strip);
+    if (seg3 && !seg3.querySelector(".mk")) seg3.insertAdjacentHTML("beforeend", '<svg class="mk" viewBox="0 0 24 24"><path d="M4 13.5c2 1.6 3.6 3.4 5 5.5 3.2-5.6 6.9-10 11.5-14"/><path d="M11.5 8.5l5.5 5"/></svg>');
+    var done = $(".band-meta .right b"); if (done) done.textContent = "3/8";
+    setActive(3);
+    toast("已加入错题本 · 分部积分法");
+  }
+  $("#submit").addEventListener("click", submit);
+  $("#again").addEventListener("click", function () {
+    graded = false;
+    pad.setReadonly(false); pad.newAttempt();
+    $("#vmark").hidden = true; $("#vword").hidden = true;
+    $("#ansactions").hidden = false; $("#feedback").hidden = true;
+    $(".modes").hidden = false;
+    setActive(3);
+  });
+
+  /* ---------- handwriting pad ---------- */
+  var pad = (function () {
+    var W = 1200, H = 900, MAX_PAGES = 4, KEY = "westudy.pad.unit3";
+    var canvas = $("#ink"), sheet = $("#sheet"), ctx = canvas.getContext("2d");
+    var pagesData = [[]], pageIdx = 0, undoStack = [], redoStack = [];
+    var tool = "pen", penSeen = false, active = null, readonly = false, color = "#1d1d1f";
+
+    function readColor() { color = getComputedStyle(sheet).getPropertyValue("--stroke").trim() || "#1d1d1f"; }
+    function resize() {
+      var r = canvas.getBoundingClientRect();
+      if (!r.width) return;
+      var dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(r.width * dpr);
+      canvas.height = Math.round(r.height * dpr);
+      ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+      readColor(); redraw();
+    }
+    function local(e) {
+      var r = canvas.getBoundingClientRect();
+      return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H];
+    }
+    function pressureOf(e) { return e.pointerType === "pen" ? (e.pressure > 0 ? e.pressure : 0.5) : 0.5; }
+    function widthOf(p) { return 2.4 + p * 3.6; }
+    function mid(a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
+    function drawPiece(c, s, n) {
+      // smooth curve through midpoints; width follows pressure
+      var p = s.pts, a = p[n - 2], b = p[n - 1], m1 = n > 2 ? mid(p[n - 3], a) : a, m2 = mid(a, b);
+      c.lineWidth = widthOf((a[2] + b[2]) / 2);
+      c.beginPath(); c.moveTo(m1[0], m1[1]); c.quadraticCurveTo(a[0], a[1], m2[0], m2[1]); c.stroke();
+    }
+    function drawStroke(c, s, col) {
+      c.strokeStyle = col; c.fillStyle = col; c.lineCap = "round"; c.lineJoin = "round";
+      var p = s.pts;
+      if (p.length === 1) { c.beginPath(); c.arc(p[0][0], p[0][1], widthOf(p[0][2]) / 2, 0, Math.PI * 2); c.fill(); return; }
+      for (var n = 2; n <= p.length; n++) drawPiece(c, s, n);
+      var last = p[p.length - 1], m = mid(p[p.length - 2], last);
+      c.lineWidth = widthOf(last[2]); c.beginPath(); c.moveTo(m[0], m[1]); c.lineTo(last[0], last[1]); c.stroke();
+    }
+    function redraw() {
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.restore();
+      pagesData[pageIdx].forEach(function (s) { drawStroke(ctx, s, color); });
+      if (active && active.stroke && active.stroke.pts.length) drawStroke(ctx, active.stroke, color);
+      ui();
+    }
+    function hitStroke(s, x, y, r) {
+      var p = s.pts, rr = r + widthOf(0.5) / 2;
+      for (var i = 0; i < p.length; i++) {
+        var a = p[i], b = p[i + 1] || a, dx = b[0] - a[0], dy = b[1] - a[1], len = dx * dx + dy * dy;
+        var t = len ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / len)) : 0;
+        var px = a[0] + t * dx - x, py = a[1] + t * dy - y;
+        if (px * px + py * py <= rr * rr) return true;
+      }
+      return false;
+    }
+    function eraseAt(x, y) {
+      var list = pagesData[pageIdx], hit = false;
+      for (var i = list.length - 1; i >= 0; i--) {
+        if (hitStroke(list[i], x, y, 16)) { active.removed.push({ s: list[i], i: i }); list.splice(i, 1); hit = true; }
+      }
+      if (hit) redraw();
+    }
+    function addPoint(e) {
+      var q = local(e);
+      if (active.erasing) { eraseAt(q[0], q[1]); return; }
+      var p = active.stroke.pts, last = p[p.length - 1];
+      if (last && Math.abs(last[0] - q[0]) < 0.6 && Math.abs(last[1] - q[1]) < 0.6) return;
+      p.push([q[0], q[1], pressureOf(e)]);
+      if (p.length >= 2) { ctx.strokeStyle = color; ctx.lineCap = "round"; ctx.lineJoin = "round"; drawPiece(ctx, active.stroke, p.length); }
+    }
+    // while the pen is down, a palm resting outside the sheet must not scroll the page
+    function stopTouchScroll(e) { e.preventDefault(); }
+    function blockScroll(on) {
+      if (on) document.addEventListener("touchmove", stopTouchScroll, { passive: false });
+      else document.removeEventListener("touchmove", stopTouchScroll, { passive: false });
+    }
+    canvas.addEventListener("pointerdown", function (e) {
+      if (readonly) return;
+      if (e.pointerType === "pen" && !penSeen) { penSeen = true; toast("已识别手写笔，手指不会在纸上留下笔迹"); }
+      if (e.pointerType === "touch" && penSeen) return;          // palm rejection
+      if (active) return;                                          // one writer at a time
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      e.preventDefault();
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      var erasing = tool === "eraser" || e.button === 5 || (e.buttons & 32) === 32;
+      active = { id: e.pointerId, erasing: erasing, stroke: erasing ? null : { pts: [] }, removed: [] };
+      blockScroll(true);
+      addPoint(e);
+      if (!erasing) redraw();
+    });
+    canvas.addEventListener("pointermove", function (e) {
+      if (!active || e.pointerId !== active.id) return;
+      e.preventDefault();
+      var list = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
+      if (list && list.length) list.forEach(addPoint); else addPoint(e);
+    });
+    function finish(e) {
+      if (!active || e.pointerId !== active.id) return;
+      var a = active; active = null; blockScroll(false);
+      if (a.stroke && a.stroke.pts.length) {
+        pagesData[pageIdx].push(a.stroke);
+        undoStack.push({ type: "add", page: pageIdx, s: a.stroke }); redoStack = [];
+      } else if (a.erasing && a.removed.length) {
+        undoStack.push({ type: "erase", page: pageIdx, items: a.removed }); redoStack = [];
+      }
+      redraw(); save();
+    }
+    canvas.addEventListener("pointerup", finish);
+    canvas.addEventListener("pointercancel", finish);           // keep the ink written so far
+    canvas.addEventListener("lostpointercapture", finish);
+    canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+    function showPage(i) { pageIdx = i; redraw(); }
+    function apply(op, undo) {
+      if (op.page !== pageIdx) pageIdx = op.page;
+      var list = pagesData[op.page];
+      if (op.type === "add") { if (undo) list.splice(list.indexOf(op.s), 1); else list.push(op.s); }
+      else if (op.type === "erase") {
+        if (undo) op.items.slice().sort(function (a, b) { return a.i - b.i; }).forEach(function (it) { list.splice(it.i, 0, it.s); });
+        else op.items.forEach(function (it) { var k = list.indexOf(it.s); if (k > -1) list.splice(k, 1); });
+      } else if (op.type === "clear") { pagesData[op.page] = undo ? op.prev : []; }
+      redraw(); save();
+    }
+    function undo() { var op = undoStack.pop(); if (op) { apply(op, true); redoStack.push(op); ui(); } }
+    function redo() { var op = redoStack.pop(); if (op) { apply(op, false); undoStack.push(op); ui(); } }
+    function clearPage() {
+      if (!pagesData[pageIdx].length) return;
+      undoStack.push({ type: "clear", page: pageIdx, prev: pagesData[pageIdx] }); redoStack = [];
+      pagesData[pageIdx] = []; redraw(); save();
+      toast("已清空这一页，可以撤销");
+    }
+    function ui() {
+      var empty = !pagesData[pageIdx].length;
+      $("#inkhint").hidden = !empty || readonly;
+      $("#undo").disabled = readonly || !undoStack.length;
+      $("#redo").disabled = readonly || !redoStack.length;
+      $("#clear").disabled = readonly || empty;
+      $("#pinfo").textContent = (pageIdx + 1) + " / " + pagesData.length;
+      $("#pprev").disabled = pageIdx === 0;
+      $("#pnext").disabled = pageIdx >= pagesData.length - 1;
+      $("#padd").disabled = readonly || pagesData.length >= MAX_PAGES;
+      $("#tool-pen").disabled = $("#tool-eraser").disabled = readonly;
+    }
+    function setTool(t) {
+      tool = t;
+      $("#tool-pen").setAttribute("aria-pressed", String(t === "pen"));
+      $("#tool-eraser").setAttribute("aria-pressed", String(t === "eraser"));
+      sheet.classList.toggle("erasing", t === "eraser");
+    }
+    $("#tool-pen").addEventListener("click", function () { setTool("pen"); });
+    $("#tool-eraser").addEventListener("click", function () { setTool("eraser"); });
+    $("#undo").addEventListener("click", undo);
+    $("#redo").addEventListener("click", redo);
+    $("#clear").addEventListener("click", clearPage);
+    $("#pprev").addEventListener("click", function () { if (pageIdx > 0) showPage(pageIdx - 1); });
+    $("#pnext").addEventListener("click", function () { if (pageIdx < pagesData.length - 1) showPage(pageIdx + 1); });
+    $("#padd").addEventListener("click", function () {
+      if (pagesData.length >= MAX_PAGES) return;
+      pagesData.push([]); showPage(pagesData.length - 1); save();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (lessonView.hidden || cur !== 3 || readonly) return;
+      if (e.target.closest && e.target.closest("input,textarea")) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
+    });
+
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(pagesData)); } catch (err) {} }
+    function load() {
+      try {
+        var v = JSON.parse(localStorage.getItem(KEY) || "null");
+        if (Array.isArray(v) && v.length && v.every(Array.isArray)) pagesData = v;
+      } catch (err) {}
+    }
+    // what gets sent for grading: dark ink on white, whatever the screen theme
+    function exportPages() {
+      return pagesData.filter(function (p) { return p.length; }).map(function (list) {
+        var c = document.createElement("canvas"); c.width = W; c.height = H;
+        var g = c.getContext("2d"); g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H);
+        list.forEach(function (s) { drawStroke(g, s, "#1d1d1f"); });
+        return c.toDataURL("image/png");
+      });
+    }
+    if (window.ResizeObserver) new ResizeObserver(function () { resize(); }).observe(sheet);
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { readColor(); redraw(); });
+    document.addEventListener("visibilitychange", save);
+    load();
+
+    return {
+      resize: resize,
+      isEmpty: function () { return pagesData.every(function (p) { return !p.length; }); },
+      setReadonly: function (v) { readonly = v; sheet.classList.toggle("readonly", v); ui(); },
+      newAttempt: function () { pagesData = [[]]; pageIdx = 0; undoStack = []; redoStack = []; save(); redraw(); },
+      exportPages: exportPages,
+      demo: function () {
+        // a short handwritten answer, so the pad can be judged at rest
+        function wobble(fn, n, p0, p1) {
+          var pts = [];
+          for (var i = 0; i <= n; i++) { var t = i / n, q = fn(t); pts.push([q[0] + Math.sin(i * 1.7) * 0.6, q[1] + Math.cos(i * 1.3) * 0.6, p0 + (p1 - p0) * Math.sin(t * Math.PI)]); }
+          return { pts: pts };
+        }
+        var S = [];
+        var ox = 70, oy = 150;
+        function letter(fn, n) { S.push(wobble(fn, n || 24, 0.35, 0.85)); }
+        // u
+        letter(function (t) { var a = t * Math.PI; return [ox + 26 - 22 * Math.cos(a), oy + 46 * Math.sin(a) - 6]; }, 22);
+        letter(function (t) { return [ox + 50, oy - 6 + 46 * t]; }, 10);
+        // =
+        letter(function (t) { return [ox + 90 + 40 * t, oy + 10]; }, 8);
+        letter(function (t) { return [ox + 90 + 40 * t, oy + 28]; }, 8);
+        // l n x
+        letter(function (t) { return [ox + 170 + 4 * t, oy - 40 + 82 * t]; }, 12);
+        letter(function (t) { return t < .3 ? [ox + 196, oy + 42 - 50 * (t / .3)] : [ox + 196 + 34 * ((t - .3) / .7), oy - 8 + 50 * Math.pow((t - .3) / .7, 2) - 20 * Math.sin(((t - .3) / .7) * Math.PI)]; }, 22);
+        letter(function (t) { return [ox + 252 + 34 * t, oy + 2 + 40 * t]; }, 10);
+        letter(function (t) { return [ox + 286 - 34 * t, oy + 2 + 40 * t]; }, 10);
+        pagesData = [S]; pageIdx = 0; undoStack = []; redoStack = []; resize();
+      }
+    };
+  })();
+
+  /* ---------- start ---------- */
+  var params = new URLSearchParams(location.search);
+  var state = params.get("state") || (location.hash || "").replace("#", "") || "knowledge";
+  var tabIndex = { knowledge: 0, examples: 1, method: 2, practice: 3, ink: 3, graded: 3, typed: 3 };
+  setMode(state === "ink" || state === "graded" ? "hand" : state === "typed" ? "type" : defaultMode());
+  if (state === "library") showView("library");
+  setActive(0);
+  if (tabIndex[state] !== undefined) {
+    requestAnimationFrame(function () {
+      goTab(tabIndex[state], true);
+      if (state === "ink" || state === "graded") pad.demo();
+      if (state === "typed") { $("#typed").value = "设 u = ln x，dv = x dx，则 du = dx / x，v = x² / 2\n原式 = (x² / 2) ln x − ∫ (x / 2) dx = (x² / 2) ln x − x² / 4"; }
+      if (state === "graded") submit();
+    });
+  }
+})();
+</script>
